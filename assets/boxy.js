@@ -201,11 +201,17 @@
     let wander = null, wanderAt = 0;
     const corner = () => ({ x: innerWidth - BOX - 22, y: innerHeight - BOX - 18 });
     let focus = null; // an element the box is explaining
-    let overPet = false, nudge = null;
-    pet.addEventListener('pointerenter', () => (overPet = true));
-    pet.addEventListener('pointerleave', () => (overPet = false));
+    let nudge = null, rest = null;
+    // Is the cursor on the box or its bubble? Worked out from positions, because enter/leave events
+    // don't fire when the box moves away from under a cursor that is standing still.
+    const inside = (r) => mouse.x >= r.left && mouse.x <= r.right && mouse.y >= r.top && mouse.y <= r.bottom;
+    // The bubble only counts once the cursor has moved since it appeared (it may have popped up under a resting cursor).
+    let bubbleShownAt = 0;
+    // Likewise the box only counts if the cursor moved after the box last moved (it may have slid under the cursor).
+    let movedAt = 0;
+    const isOverPet = () => (mouse.t > movedAt && inside(btn.getBoundingClientRect())) || (!bubble.hidden && mouse.t > bubbleShownAt && inside(bubble.getBoundingClientRect()));
     // Never park on top of something clickable: step aside to the nearest free spot.
-    const CONTROLS = 'a, button, input, select, textarea, [role="tab"], label, canvas, .carton-stage, .phone';
+    const CONTROLS = 'a, button, input, select, textarea, [role="tab"], label, canvas, .phone';
     function blocks(x, y) {
       for (const [a, c] of [[.5, .5], [.15, .15], [.85, .15], [.15, .85], [.85, .85]]) {
         const el = document.elementsFromPoint(x + BOX * a, y + BOX * c).find((e) => !e.closest('.boxy, .boxy-panel'));
@@ -214,32 +220,42 @@
       return false;
     }
     setInterval(() => {
-      if (state !== 'roam' || !panel.hidden || !bubble.hidden || overPet || focus || Math.hypot(vel.x, vel.y) > 0.4) return;
+      if (state !== 'roam' || !panel.hidden || !bubble.hidden || isOverPet() || focus || Math.hypot(vel.x, vel.y) > 0.4) return;
       if (!blocks(pos.x, pos.y)) return;
       const step = BOX + 26;
       const spots = [[0, step], [0, -step], [step, 0], [-step, 0], [step, step], [-step, step], [step, -step], [-step, -step], [0, 2 * step], [2 * step, 0], [-2 * step, 0]]
         .map(([dx, dy]) => ({ x: pos.x + dx, y: pos.y + dy }))
         .filter((q) => q.x > 8 && q.y > 70 && q.x < innerWidth - BOX - 8 && q.y < innerHeight - BOX - 8);
-      nudge = spots.find((q) => !blocks(q.x, q.y)) || nudge;
+      const free = spots.find((q) => !blocks(q.x, q.y));
+      if (free) nudge = { ...free, mx: mouse.x, my: mouse.y };
     }, 450);
+    // How far the cursor is from a rectangle (0 when inside it).
+    const gap = (r) => Math.hypot(Math.max(r.left - mouse.x, 0, mouse.x - r.right), Math.max(r.top - mouse.y, 0, mouse.y - r.bottom));
+    // The visitor is reaching for the box or its bubble: hold still so the click lands.
+    const reaching = () => isOverPet() || (mouse.t > movedAt && gap(btn.getBoundingClientRect()) < 18) || (!bubble.hidden && mouse.t > bubbleShownAt && gap(bubble.getBoundingClientRect()) < 140);
     function target(now) {
+      if (panel.hidden && state === 'roam' && reaching()) return { x: pos.x, y: pos.y }; // someone is reaching for it: hold still
       if (focus && panel.hidden) {
         const r = focus.el.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < innerHeight) return { x: Math.min(r.right - 24, innerWidth - BOX - 12), y: Math.max(170, r.top - 24) };
+        const away = gap(r) > 260 && !reaching();
+        if (away || r.bottom < 0 || r.top > innerHeight) { endFocus(); bubble.hidden = true; clearTimeout(bubbleTimer); } // they've moved on
+        else return { x: Math.min(r.right - 24, innerWidth - BOX - 12), y: Math.max(170, r.top - 24) };
       }
       if (state !== 'roam' || !panel.hidden) return corner();
-      if (!bubble.hidden || overPet) return { x: pos.x, y: pos.y }; // hold still while it's talking or being reached for
-      if (nudge) return nudge;
+      if (reaching()) return { x: pos.x, y: pos.y };
       const idle = now - mouse.t > 7000;
       if (idle) { // wander about on its own when the visitor stops moving
+        nudge = null; rest = null;
         if (!wander || now > wanderAt) { wander = { x: 60 + Math.random() * (innerWidth - BOX - 120), y: 90 + Math.random() * (innerHeight - BOX - 140) }; wanderAt = now + 3500 + Math.random() * 2500; }
         return wander;
       }
       wander = null;
       const d = Math.hypot(mouse.x - (pos.x + BOX / 2), mouse.y - (pos.y + BOX / 2));
-      if (d < 150) return { x: pos.x, y: pos.y }; // close enough: wait here so it can be clicked
-      nudge = null;
+      if (nudge) { if (d < 320 && Math.hypot(mouse.x - nudge.mx, mouse.y - nudge.my) < 100) return nudge; nudge = null; } // stay in the free spot until the cursor moves on
       const ox = mouse.x > innerWidth - 200 ? -BOX - 46 : 46, oy = mouse.y > innerHeight - 200 ? -BOX - 40 : 34;
+      // Close enough: settle on a fixed spot beside the cursor (never on it) and wait there, so it can be clicked.
+      if (d < 150) { if (!rest) rest = { x: mouse.x + ox, y: mouse.y + oy }; return rest; }
+      rest = null;
       return { x: mouse.x + ox, y: mouse.y + oy };
     }
     let last = performance.now();
@@ -247,8 +263,8 @@
       const dt = Math.min(40, now - last) / 16.7; last = now;
       const t = target(now);
       const tx = Math.max(8, Math.min(innerWidth - BOX - 8, t.x)), ty = Math.max(70, Math.min(innerHeight - BOX - 8, t.y));
-      vel.x += ((tx - pos.x) * 0.018 - vel.x * 0.16) * dt;
-      vel.y += ((ty - pos.y) * 0.018 - vel.y * 0.16) * dt;
+      vel.x += ((tx - pos.x) * 0.026 - vel.x * 0.27) * dt;
+      vel.y += ((ty - pos.y) * 0.026 - vel.y * 0.27) * dt;
       pos.x += vel.x * dt; pos.y += vel.y * dt;
       const speed = Math.hypot(vel.x, vel.y);
       const hop = speed > 0.6 ? -Math.abs(Math.sin(now / 90)) * Math.min(10, speed * 1.6) : 0;
@@ -256,7 +272,8 @@
       const squash = 1 + Math.min(0.12, speed * 0.012);
       pet.style.transform = `translate3d(${pos.x}px, ${pos.y + hop}px, 0) rotate(${tilt}deg) scale(${squash}, ${2 - squash})`;
       pet.classList.toggle('moving', speed > 0.6);
-      if (!bubble.hidden) { bubble.classList.toggle('flip-x', pos.x < 300 && innerWidth - pos.x - BOX > 290); bubble.classList.toggle('flip-y', pos.y < 190); }
+      if (speed > 0.6) movedAt = now;
+      if (!bubble.hidden && speed > 0.6 && !reaching()) placeBubble(); // re-place only while the box travels, never as someone reaches for it
       requestAnimationFrame(frame);
     }
     if (still()) pet.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
@@ -279,21 +296,30 @@
 
     // ----- bubble -----
     const actsEl = bubble.querySelector('.bb-actions');
+    function placeBubble() {
+      const roomR = innerWidth - pos.x - BOX > 290, roomL = pos.x > 290, roomB = innerHeight - pos.y - BOX > 130, roomT = pos.y > 190;
+      const cursorLeft = mouse.x < pos.x + BOX / 2, cursorAbove = mouse.y < pos.y + BOX / 2;
+      const fx = roomR && (cursorLeft || !roomL), fy = roomB && (cursorAbove || !roomT);
+      bubble.classList.toggle('flip-x', fx); bubble.classList.toggle('flip-y', fy);
+    }
     let acts = [], bubbleTimer = 0, bubbleKind = '', helloAt = 0;
     function showBubble(text, actions = [], ms = 0, kind = '') {
-      bubbleKind = kind;
-      bubble.classList.toggle('flip-x', pos.x < 300 && innerWidth - pos.x - BOX > 290); bubble.classList.toggle('flip-y', pos.y < 190);
+      bubbleKind = kind; bubbleShownAt = performance.now();
+      placeBubble();
       bubbleText.textContent = text;
       acts = actions;
       actsEl.innerHTML = actions.map((a, i) => `<button type="button" class="${a.cls || ''}" data-act="${i}">${esc(a.label)}</button>`).join('');
       actsEl.hidden = !actions.length;
       bubble.hidden = false;
       clearTimeout(bubbleTimer);
-      if (ms && !bubble.matches(':hover')) bubbleTimer = setTimeout(() => { bubble.hidden = true; if (focus) endFocus(); }, ms);
+      if (ms) bubbleTimer = setTimeout(hideWhenFree, ms);
       if (kind === 'hello') helloAt = performance.now();
     }
-    bubble.addEventListener('pointerenter', () => clearTimeout(bubbleTimer));
-    bubble.addEventListener('pointerleave', () => { if (!bubble.hidden && acts.length) { clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => { bubble.hidden = true; if (focus) endFocus(); }, 4000); } });
+    // Time's up, but never while the visitor is on the bubble reading it: check again shortly.
+    function hideWhenFree() {
+      if (isOverPet()) { bubbleTimer = setTimeout(hideWhenFree, 2500); return; }
+      bubble.hidden = true; if (focus) endFocus();
+    }
     bubble.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]'); if (!b) return;
       e.stopPropagation(); bubble.hidden = true; clearTimeout(bubbleTimer);
@@ -368,7 +394,7 @@
     });
     addEventListener('pointerdown', () => (lastDown = performance.now()));
     function canOffer(now) {
-      return roamable() && state === 'roam' && !dismissed && !hoverOff && panel.hidden && helloAt > 0 && now - helloAt > 3500 && (bubble.hidden || (bubbleKind === 'hello' && hoverSince > helloAt)) && !focus && !overPet
+      return roamable() && state === 'roam' && !dismissed && !hoverOff && panel.hidden && helloAt > 0 && now - helloAt > 3500 && (bubble.hidden || (bubbleKind === 'hello' && hoverSince > helloAt)) && !focus && !isOverPet()
         && now - lastOffer > 7000 && now - lastDown > 1500 && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '');
     }
     function endFocus() {
@@ -399,6 +425,12 @@
     }
     setInterval(() => {
       const now = performance.now();
+      if (mouse.t) {
+        const under = document.elementsFromPoint(mouse.x, mouse.y).find((e) => !e.closest('.boxy, .boxy-panel'));
+        const h = explainFor(under);
+        if (!h) { hoverEl = null; hoverHit = null; }
+        else if (h.el !== hoverEl) { hoverEl = h.el; hoverHit = h; hoverSince = now; }
+      }
       if (hoverEl && hoverHit && !offered.has(hoverEl) && now - hoverSince > 1300 && canOffer(now)) offer(hoverHit);
     }, 250);
 
