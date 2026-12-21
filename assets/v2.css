@@ -463,3 +463,10 @@ footer .wrap { border-top: 1px solid color-mix(in srgb, var(--panel) 25%, transp
 
 .boxy-focus { outline: 2px dashed #ffc22e; outline-offset: 4px; border-radius: 8px; transition: outline-color .2s; }
 .boxy-bubble p { font-weight: 500; }
+
+.boxy-bubble.flip-x { right: auto; left: 70px; border-radius: 16px 16px 16px 4px; transform-origin: bottom left; }
+.boxy-bubble.flip-y { bottom: auto; top: 76px; border-radius: 4px 16px 16px 16px; }
+.boxy-bubble.flip-x.flip-y { border-radius: 16px 4px 16px 16px; }
+@media (max-width: 560px) { .boxy-bubble.flip-x { left: 56px; } .boxy-bubble.flip-y { top: 64px; } }
+
+.boxy-bubble { max-width: min(270px, calc(100vw - 100px)); }

@@ -201,12 +201,35 @@
     let wander = null, wanderAt = 0;
     const corner = () => ({ x: innerWidth - BOX - 22, y: innerHeight - BOX - 18 });
     let focus = null; // an element the box is explaining
+    let overPet = false, nudge = null;
+    pet.addEventListener('pointerenter', () => (overPet = true));
+    pet.addEventListener('pointerleave', () => (overPet = false));
+    // Never park on top of something clickable: step aside to the nearest free spot.
+    const CONTROLS = 'a, button, input, select, textarea, [role="tab"], label, canvas, .carton-stage, .phone';
+    function blocks(x, y) {
+      for (const [a, c] of [[.5, .5], [.15, .15], [.85, .15], [.15, .85], [.85, .85]]) {
+        const el = document.elementsFromPoint(x + BOX * a, y + BOX * c).find((e) => !e.closest('.boxy, .boxy-panel'));
+        if (el && el.closest(CONTROLS)) return true;
+      }
+      return false;
+    }
+    setInterval(() => {
+      if (state !== 'roam' || !panel.hidden || !bubble.hidden || overPet || focus || Math.hypot(vel.x, vel.y) > 0.4) return;
+      if (!blocks(pos.x, pos.y)) return;
+      const step = BOX + 26;
+      const spots = [[0, step], [0, -step], [step, 0], [-step, 0], [step, step], [-step, step], [step, -step], [-step, -step], [0, 2 * step], [2 * step, 0], [-2 * step, 0]]
+        .map(([dx, dy]) => ({ x: pos.x + dx, y: pos.y + dy }))
+        .filter((q) => q.x > 8 && q.y > 70 && q.x < innerWidth - BOX - 8 && q.y < innerHeight - BOX - 8);
+      nudge = spots.find((q) => !blocks(q.x, q.y)) || nudge;
+    }, 450);
     function target(now) {
       if (focus && panel.hidden) {
         const r = focus.el.getBoundingClientRect();
         if (r.bottom > 0 && r.top < innerHeight) return { x: Math.min(r.right - 24, innerWidth - BOX - 12), y: Math.max(170, r.top - 24) };
       }
       if (state !== 'roam' || !panel.hidden) return corner();
+      if (!bubble.hidden || overPet) return { x: pos.x, y: pos.y }; // hold still while it's talking or being reached for
+      if (nudge) return nudge;
       const idle = now - mouse.t > 7000;
       if (idle) { // wander about on its own when the visitor stops moving
         if (!wander || now > wanderAt) { wander = { x: 60 + Math.random() * (innerWidth - BOX - 120), y: 90 + Math.random() * (innerHeight - BOX - 140) }; wanderAt = now + 3500 + Math.random() * 2500; }
@@ -215,6 +238,7 @@
       wander = null;
       const d = Math.hypot(mouse.x - (pos.x + BOX / 2), mouse.y - (pos.y + BOX / 2));
       if (d < 150) return { x: pos.x, y: pos.y }; // close enough: wait here so it can be clicked
+      nudge = null;
       const ox = mouse.x > innerWidth - 200 ? -BOX - 46 : 46, oy = mouse.y > innerHeight - 200 ? -BOX - 40 : 34;
       return { x: mouse.x + ox, y: mouse.y + oy };
     }
@@ -232,6 +256,7 @@
       const squash = 1 + Math.min(0.12, speed * 0.012);
       pet.style.transform = `translate3d(${pos.x}px, ${pos.y + hop}px, 0) rotate(${tilt}deg) scale(${squash}, ${2 - squash})`;
       pet.classList.toggle('moving', speed > 0.6);
+      if (!bubble.hidden) { bubble.classList.toggle('flip-x', pos.x < 300 && innerWidth - pos.x - BOX > 290); bubble.classList.toggle('flip-y', pos.y < 190); }
       requestAnimationFrame(frame);
     }
     if (still()) pet.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
@@ -254,16 +279,21 @@
 
     // ----- bubble -----
     const actsEl = bubble.querySelector('.bb-actions');
-    let acts = [], bubbleTimer = 0;
-    function showBubble(text, actions = [], ms = 0) {
+    let acts = [], bubbleTimer = 0, bubbleKind = '', helloAt = 0;
+    function showBubble(text, actions = [], ms = 0, kind = '') {
+      bubbleKind = kind;
+      bubble.classList.toggle('flip-x', pos.x < 300 && innerWidth - pos.x - BOX > 290); bubble.classList.toggle('flip-y', pos.y < 190);
       bubbleText.textContent = text;
       acts = actions;
       actsEl.innerHTML = actions.map((a, i) => `<button type="button" class="${a.cls || ''}" data-act="${i}">${esc(a.label)}</button>`).join('');
       actsEl.hidden = !actions.length;
       bubble.hidden = false;
       clearTimeout(bubbleTimer);
-      if (ms) bubbleTimer = setTimeout(() => { bubble.hidden = true; if (focus) endFocus(); }, ms);
+      if (ms && !bubble.matches(':hover')) bubbleTimer = setTimeout(() => { bubble.hidden = true; if (focus) endFocus(); }, ms);
+      if (kind === 'hello') helloAt = performance.now();
     }
+    bubble.addEventListener('pointerenter', () => clearTimeout(bubbleTimer));
+    bubble.addEventListener('pointerleave', () => { if (!bubble.hidden && acts.length) { clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => { bubble.hidden = true; if (focus) endFocus(); }, 4000); } });
     bubble.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]'); if (!b) return;
       e.stopPropagation(); bubble.hidden = true; clearTimeout(bubbleTimer);
@@ -330,7 +360,7 @@
       return null;
     }
     const offered = new Set();
-    let hoverEl = null, hoverHit = null, hoverSince = 0, lastOffer = 0, lastDown = 0, hoverNo = 0, hoverOff = false;
+    let hoverEl = null, hoverHit = null, hoverSince = 0, lastOffer = -1e9, lastDown = -1e9, hoverNo = 0, hoverOff = false;
     addEventListener('pointerover', (e) => {
       const h = explainFor(e.target);
       if (!h) { hoverEl = null; hoverHit = null; return; }
@@ -338,7 +368,7 @@
     });
     addEventListener('pointerdown', () => (lastDown = performance.now()));
     function canOffer(now) {
-      return roamable() && state === 'roam' && !dismissed && !hoverOff && panel.hidden && bubble.hidden && !focus
+      return roamable() && state === 'roam' && !dismissed && !hoverOff && panel.hidden && helloAt > 0 && now - helloAt > 3500 && (bubble.hidden || (bubbleKind === 'hello' && hoverSince > helloAt)) && !focus && !overPet
         && now - lastOffer > 7000 && now - lastDown > 1500 && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '');
     }
     function endFocus() {
@@ -446,7 +476,7 @@
       if (!panel.hidden) return;
       if (roamable()) state = 'roam';
       setMood('happy', 'idle', 1400); burst();
-      showBubble('Hello hello! Can I help you?', [{ label: 'Yes please!', cls: 'bb-yes', fn: () => { cheerUp(); open(true); } }, { label: 'No thanks', cls: 'bb-no', fn: behave }]);
+      setTimeout(() => { if (!panel.hidden || dismissed || !bubble.hidden) return; showBubble('Hello hello! Can I help you?', [{ label: 'Yes please!', cls: 'bb-yes', fn: () => { cheerUp(); open(true); } }, { label: 'No thanks', cls: 'bb-no', fn: behave }], 9000, 'hello'); }, roamable() ? 1300 : 0);
     }, 2200);
     return { ask, cookUp, open };
   }
