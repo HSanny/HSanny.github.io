@@ -66,14 +66,35 @@
     const foldBtn = stage.querySelector('[data-fold]');
     const turns = stage.querySelector('[data-turns]');
     const hint = stage.querySelector('[data-hint]');
+    const spinBtn = stage.querySelector('[data-spin]');
     drawNotes(stage.querySelector('.dieline-notes'));
     drawBarcode(stage.querySelector('.barcode'));
 
-    let folded = false, rx = -14, ry = -32;
+    let folded = false, rx = -14, ry = -32, rz = 0;
+    let auto = true; // free tumbling until the visitor takes over
+    // Outward normal of each closed face, in the front face's frame. A face turned away from the
+    // viewer gets .away so it can't catch the pointer meant for the face in front of it.
+    const NORMAL = { front: [0, 0, 1], back: [0, 0, -1], left: [-1, 0, 0], right: [1, 0, 0], top: [0, -1, 0], bottom: [0, 1, 0] };
+    const faces = [...stage.querySelectorAll('.face[data-face]')];
+    function markFacing() {
+      const m = new DOMMatrix().rotateAxisAngleSelf(1, 0, 0, rx).rotateAxisAngleSelf(0, 1, 0, ry).rotateAxisAngleSelf(0, 0, 1, rz);
+      for (const f of faces) {
+        const n = NORMAL[f.dataset.face];
+        f.classList.toggle('away', folded && (!n || m.transformPoint(new DOMPoint(n[0], n[1], n[2], 0)).z < 0.02));
+      }
+    }
     const apply = () => {
       world.style.setProperty('--rx', rx + 'deg');
       world.style.setProperty('--ry', ry + 'deg');
+      world.style.setProperty('--rz', rz + 'deg');
+      markFacing();
     };
+    function setAuto(a) {
+      auto = a;
+      spinBtn.textContent = a ? 'Stop spinning' : 'Spin again';
+      spinBtn.setAttribute('aria-pressed', String(!a));
+      hint.textContent = a ? 'Hover to pause it, or grab it to turn it yourself.' : 'Manual: drag to turn it any way you like.';
+    }
     function layout() {
       const cw = stage.clientWidth;
       const sFlat = Math.min(1, cw / 680);
@@ -92,17 +113,18 @@
       folded = f;
       stage.classList.toggle('is-folded', f);
       foldBtn.textContent = f ? 'Unfold it' : 'Fold it';
-      turns.hidden = !f;
-      hint.textContent = f ? 'Drag to turn it.' : 'Solid lines are cuts, dashed lines are folds.';
-      if (f) { rx = -14; ry = -32; apply(); }
+      turns.hidden = !f; spinBtn.hidden = !f;
+      if (f) { rx = -14; ry = -32; rz = 0; apply(); setAuto(auto); }
+      else { hint.textContent = 'Solid lines are cuts, dashed lines are folds.'; markFacing(); }
       layout();
     }
     foldBtn.addEventListener('click', () => setFolded(!folded));
     turns.addEventListener('click', (e) => {
       const b = e.target.closest('[data-turn]'); if (!b) return;
-      const base = { front: 0, right: -90, back: -180, left: 90 }[b.dataset.turn];
-      ry = base + 360 * Math.round((ry - base) / 360); // the nearest way round, not several spins
-      rx = -8; pauseUntil = performance.now() + 5000; apply();
+      const near = (v, base) => base + 360 * Math.round((v - base) / 360); // the nearest way round, not several spins
+      ry = near(ry, { front: 0, right: -90, back: -180, left: 90 }[b.dataset.turn]);
+      rx = near(rx, -8); rz = near(rz, 0);
+      pauseUntil = performance.now() + 5000; apply();
     });
 
     // Drag to turn (folded only).
@@ -110,13 +132,14 @@
     stage.addEventListener('pointerdown', (e) => {
       if (!folded || e.target.closest('button, a')) return;
       drag = { x: e.clientX, y: e.clientY, rx, ry };
+      if (auto) setAuto(false); // grabbing it switches to manual
       world.classList.add('dragging');
       stage.setPointerCapture(e.pointerId);
     });
     stage.addEventListener('pointermove', (e) => {
       if (!drag) return;
       ry = drag.ry + (e.clientX - drag.x) * 0.45;
-      rx = Math.max(-60, Math.min(40, drag.rx - (e.clientY - drag.y) * 0.35));
+      rx = drag.rx - (e.clientY - drag.y) * 0.45; // free all the way round, top and bottom too
       apply();
     });
     const end = () => { drag = null; world.classList.remove('dragging'); };
@@ -127,16 +150,38 @@
     // it starts again a moment after the pointer leaves.
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let hovering = false, resumeTimer = 0, pauseUntil = 0, lastT = 0;
-    stage.addEventListener('pointerenter', () => { hovering = true; clearTimeout(resumeTimer); });
-    stage.addEventListener('pointerleave', () => { clearTimeout(resumeTimer); resumeTimer = setTimeout(() => (hovering = false), 1200); });
+    stage.querySelector('.carton-scale').addEventListener('pointerenter', () => { hovering = true; clearTimeout(resumeTimer); });
+    stage.querySelector('.carton-scale').addEventListener('pointerleave', () => { clearTimeout(resumeTimer); resumeTimer = setTimeout(() => (hovering = false), 1200); });
     function spin(t) {
       const dt = lastT ? Math.min(50, t - lastT) : 16; lastT = t;
-      const on = folded && !hovering && !drag && !calm && !document.hidden && t > pauseUntil;
+      const on = folded && auto && !hovering && !drag && !calm && !document.hidden && t > pauseUntil;
       world.classList.toggle('spinning', on);
-      if (on) { ry -= dt * 0.012; apply(); } // about 12 degrees a second
+      if (on) { ry -= dt * 0.016; rx += dt * 0.011; rz += dt * 0.005; apply(); } // tumbling on all three axes
       requestAnimationFrame(spin);
     }
     requestAnimationFrame(spin);
+
+    spinBtn.addEventListener('click', () => { setAuto(!auto); hovering = false; pauseUntil = 0; });
+
+    // The quality seal can be turned by hand to read the words around its edge (without turning the box).
+    const seal = stage.querySelector('.sticker');
+    let sealAng = -6, sealDrag = null;
+    seal.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      const r = seal.getBoundingClientRect(), c = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      sealDrag = { c, a0: Math.atan2(e.clientY - c.y, e.clientX - c.x), start: sealAng };
+      seal.setPointerCapture(e.pointerId); seal.classList.add('turning');
+    });
+    seal.addEventListener('pointermove', (e) => {
+      if (!sealDrag) return;
+      const a = Math.atan2(e.clientY - sealDrag.c.y, e.clientX - sealDrag.c.x);
+      sealAng = sealDrag.start + ((a - sealDrag.a0) * 180) / Math.PI;
+      seal.style.transform = `rotate(${sealAng}deg)`;
+    });
+    const sealEnd = () => { sealDrag = null; seal.classList.remove('turning'); };
+    seal.addEventListener('pointerup', sealEnd);
+    seal.addEventListener('pointercancel', sealEnd);
+    if (calm) setAuto(false);
 
     // The top flap opens the demos.
     stage.querySelector('[data-face="top"]').addEventListener('click', () => { if (folded) document.querySelector('#demos').scrollIntoView(); });

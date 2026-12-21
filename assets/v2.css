@@ -272,7 +272,7 @@ footer .wrap { border-top: 1px solid color-mix(in srgb, var(--panel) 25%, transp
   transform: translate(var(--tx, 0px), var(--ty, 0px));
   transition: transform 1s cubic-bezier(.55, .05, .25, 1);
 }
-.is-folded .carton-world { transform: translate(var(--tx), var(--ty)) rotateX(var(--rx)) rotateY(var(--ry)); }
+.is-folded .carton-world { transform: translate(var(--tx), var(--ty)) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz, 0deg)); }
 .carton-world.dragging { transition: none; }
 
 .dieline-notes { position: absolute; left: 0; top: 0; width: 680px; height: 540px; pointer-events: none; transition: opacity .4s; transform: translateZ(1px); }
@@ -298,6 +298,12 @@ footer .wrap { border-top: 1px solid color-mix(in srgb, var(--panel) 25%, transp
 .face.fc-top { left: 0; bottom: 100%; width: 190px; height: 100px; transform-origin: center bottom; display: grid; place-content: center; text-align: center; gap: 4px; }
 .face.fc-tuck { left: 6px; bottom: 100%; width: 178px; height: 24px; transform-origin: center bottom; border-radius: 6px 6px 0 0; }
 
+/* The faces are nested, and Chrome stops hit-testing the children of a hidden backface, so once
+   the box is closed the faces keep their backs (the box is opaque, so none show through) and
+   .away (set in carton.js) stops a face turned away from catching the pointer. */
+.is-folded .face { backface-visibility: visible; }
+.is-folded .face.away { pointer-events: none; }
+.is-folded .face:not(.away) { pointer-events: auto; }
 .is-folded .face.fc-left { transform: rotateY(-90deg); }
 .is-folded .face.fc-right { transform: rotateY(90deg); }
 .is-folded .face.fc-back { transform: rotateY(90deg); transition-delay: .3s; }
@@ -473,4 +479,5 @@ footer .wrap { border-top: 1px solid color-mix(in srgb, var(--panel) 25%, transp
 .carton-stage.no-anim, .carton-stage.no-anim * { transition: none !important; }
 
 .carton-world.spinning { transition: none; }
-.sticker { transform: rotate(-6deg); }
+.sticker { transform: rotate(-6deg); cursor: grab; touch-action: none; }
+.sticker.turning { cursor: grabbing; }
