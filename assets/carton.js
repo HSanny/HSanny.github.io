@@ -100,7 +100,9 @@
     foldBtn.addEventListener('click', () => setFolded(!folded));
     turns.addEventListener('click', (e) => {
       const b = e.target.closest('[data-turn]'); if (!b) return;
-      ry = { front: 0, right: -90, back: -180, left: 90 }[b.dataset.turn]; rx = -8; apply();
+      const base = { front: 0, right: -90, back: -180, left: 90 }[b.dataset.turn];
+      ry = base + 360 * Math.round((ry - base) / 360); // the nearest way round, not several spins
+      rx = -8; pauseUntil = performance.now() + 5000; apply();
     });
 
     // Drag to turn (folded only).
@@ -120,6 +122,21 @@
     const end = () => { drag = null; world.classList.remove('dragging'); };
     stage.addEventListener('pointerup', end);
     stage.addEventListener('pointercancel', end);
+
+    // It turns slowly by itself. Hovering stops it so the visitor can read or drag it;
+    // it starts again a moment after the pointer leaves.
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let hovering = false, resumeTimer = 0, pauseUntil = 0, lastT = 0;
+    stage.addEventListener('pointerenter', () => { hovering = true; clearTimeout(resumeTimer); });
+    stage.addEventListener('pointerleave', () => { clearTimeout(resumeTimer); resumeTimer = setTimeout(() => (hovering = false), 1200); });
+    function spin(t) {
+      const dt = lastT ? Math.min(50, t - lastT) : 16; lastT = t;
+      const on = folded && !hovering && !drag && !calm && !document.hidden && t > pauseUntil;
+      world.classList.toggle('spinning', on);
+      if (on) { ry -= dt * 0.012; apply(); } // about 12 degrees a second
+      requestAnimationFrame(spin);
+    }
+    requestAnimationFrame(spin);
 
     // The top flap opens the demos.
     stage.querySelector('[data-face="top"]').addEventListener('click', () => { if (folded) document.querySelector('#demos').scrollIntoView(); });

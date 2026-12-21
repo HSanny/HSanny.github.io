@@ -349,7 +349,7 @@
       ['.face.fc-left', "What drives her: learning deeply, not just learning more. She keeps asking how something can be useful, then turns the flood of information and tools out there into things that actually help people.", 'drive'],
       ['.face.fc-top', 'The lid! Fold the box and click it to jump to the demos.', null],
       ['.face.fc-bottom', '“Best before: keeps learning.” Her little joke, and also true.', null],
-      ['.sticker', 'This sticker means the systems on this side are running in production, not just demos.', 'role'],
+      ['.sticker', "Her quality seal! These systems run in production, were tested against real data before launch, and are secured: they run on the client's own servers and the agents can only read data, never change it.", 'eval'],
       ['#tab-agent', 'A rebuild of two agents she shipped for a water utility, on made-up data: a Q&A agent and a team of alert agents.', 'qa'],
       ['#tab-gauge', "Real image processing on a drawn gauge: it finds the waterline, measures the ticks, and refuses to guess when it can't see.", 'vision'],
       ['#tab-motion', 'Object detection running on your own device. Drop in a video and drag the line to count what crosses it.', 'motion'],

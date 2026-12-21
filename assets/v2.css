@@ -320,7 +320,6 @@ footer .wrap { border-top: 1px solid color-mix(in srgb, var(--panel) 25%, transp
 .side-list li::before { content: ""; position: absolute; left: 0; top: 5px; width: 3px; height: 3px; border-radius: 50%; background: #0e8384; }
 .sticker { width: 74px; height: 74px; margin: auto 0 -2px 4px; transform: rotate(-8deg); filter: drop-shadow(0.5px 1px 0 rgba(19, 35, 63, .25)); }
 .sticker-ring { transform-origin: 40px 40px; }
-@media (prefers-reduced-motion: no-preference) { .sticker-ring { animation: spin 18s linear infinite; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 .b-title { font: 600 13px/1.2 var(--display); margin-bottom: 6px; }
 .b-ing { font-size: 9px; line-height: 1.42; margin: 0; }
@@ -472,3 +471,6 @@ footer .wrap { border-top: 1px solid color-mix(in srgb, var(--panel) 25%, transp
 .boxy-bubble { max-width: min(270px, calc(100vw - 100px)); }
 
 .carton-stage.no-anim, .carton-stage.no-anim * { transition: none !important; }
+
+.carton-world.spinning { transition: none; }
+.sticker { transform: rotate(-6deg); }
