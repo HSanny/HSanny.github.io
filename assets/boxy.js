@@ -26,6 +26,7 @@
     { id: 'skills', name: 'Tools and languages', text: 'Python, Java, TypeScript, JavaScript, React, FastAPI, Django, PostgreSQL, SQL Server, MongoDB, Docker; LangGraph, LangChain, MCP, pgvector, Azure OpenAI; PyTorch, scikit-learn, Hugging Face, OpenCV.', tags: 'skills stack tools languages programming python java typescript react fastapi django postgres sql mongodb docker langchain mcp pytorch tensorflow', src: [CV] },
     { id: 'edu', name: 'Education', text: 'Bachelor of Information Technology from the Australian National University (2017 to 2022), majoring in computer science and mathematics. She started a Master of IT in Business (AI) at Singapore Management University on a scholarship, currently on leave.', tags: 'education degree university anu smu master bachelor study school', src: [CV] },
     { id: 'lang', name: 'Languages', text: 'English (full professional), Mandarin and Cantonese (native), Japanese (conversational).', tags: 'languages speak chinese mandarin cantonese japanese english', src: [CV] },
+    { id: 'drive', name: 'What drives her', text: "She learns deeply, not just widely: she wants to understand how something works and how it can be useful. What drives her is turning the flood of information and tools out there into things that give real value and actually help people.", tags: 'drive drives motivation motivated motivates passion passionate interested interests interest why learn learning curious curiosity values value purpose goal personality', src: [] },
     { id: 'design', name: 'Design', text: 'She has designed packaging and brand assets for a haircare line, which is why this page is a box.', tags: 'design packaging brand visual ui ux taste box', src: [] },
     { id: 'looking', name: 'What she\'s looking for', text: 'Applied AI, Forward Deployed and AI Solutions roles in Singapore. She is available now.', tags: 'hiring looking for job role open to work available availability start date notice when', src: [] },
   ];
@@ -345,7 +346,7 @@
       ['.face.fc-right', 'These are systems she built that run in production at a water utility: alert agents, a Q&A agent, flood-gauge readers and sensor anomaly detection.', 'multi'],
       ['.face.fc-back', 'Her tech stack, written like an ingredients list. Yes, “patience with vague requirements” is a real skill!', 'skills'],
       ['.barcode', "A real EAN-13 barcode, drawn by code. It uses a store-only prefix, so it can't match a real product.", null],
-      ['.face.fc-left', "What she's curious about: how economic data moves markets, packaging design, starting at the client's desk, and tools that explain themselves. Like me!", 'tapesense'],
+      ['.face.fc-left', "What drives her: learning deeply, not just learning more. She keeps asking how something can be useful, then turns the flood of information and tools out there into things that actually help people.", 'drive'],
       ['.face.fc-top', 'The lid! Fold the box and click it to jump to the demos.', null],
       ['.face.fc-bottom', '“Best before: keeps learning.” Her little joke, and also true.', null],
       ['.sticker', 'This sticker means the systems on this side are running in production, not just demos.', 'role'],
