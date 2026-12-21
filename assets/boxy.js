@@ -148,7 +148,7 @@
     pet.innerHTML = `
       <div class="boxy-bubble" data-bubble hidden>
         <p data-bubble-text>Hello hello! Can I help you?</p>
-        <div class="bb-actions"><button type="button" class="bb-yes" data-yes>Yes please!</button><button type="button" class="bb-no" data-no>No thanks</button></div>
+        <div class="bb-actions"></div>
       </div>
       <button class="boxy-btn" type="button" aria-expanded="false" aria-controls="boxy-panel" aria-label="Ask Sanny's box">${FACE}</button>
       <div class="boxy-sparks" aria-hidden="true"></div>`;
@@ -200,7 +200,12 @@
     let dismissed = false; try { dismissed = sessionStorage.getItem('boxy-away') === '1'; } catch (x) {}
     let wander = null, wanderAt = 0;
     const corner = () => ({ x: innerWidth - BOX - 22, y: innerHeight - BOX - 18 });
+    let focus = null; // an element the box is explaining
     function target(now) {
+      if (focus && panel.hidden) {
+        const r = focus.el.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < innerHeight) return { x: Math.min(r.right - 24, innerWidth - BOX - 12), y: Math.max(170, r.top - 24) };
+      }
       if (state !== 'roam' || !panel.hidden) return corner();
       const idle = now - mouse.t > 7000;
       if (idle) { // wander about on its own when the visitor stops moving
@@ -248,25 +253,124 @@
     if (!still()) setTimeout(blink, 1800);
 
     // ----- bubble -----
-    function showBubble(text, actions = true, ms = 0) {
+    const actsEl = bubble.querySelector('.bb-actions');
+    let acts = [], bubbleTimer = 0;
+    function showBubble(text, actions = [], ms = 0) {
       bubbleText.textContent = text;
-      bubble.querySelector('.bb-actions').hidden = !actions;
+      acts = actions;
+      actsEl.innerHTML = actions.map((a, i) => `<button type="button" class="${a.cls || ''}" data-act="${i}">${esc(a.label)}</button>`).join('');
+      actsEl.hidden = !actions.length;
       bubble.hidden = false;
-      if (ms) setTimeout(() => (bubble.hidden = true), ms);
+      clearTimeout(bubbleTimer);
+      if (ms) bubbleTimer = setTimeout(() => { bubble.hidden = true; if (focus) endFocus(); }, ms);
     }
+    bubble.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      e.stopPropagation(); bubble.hidden = true; clearTimeout(bubbleTimer);
+      acts[+b.dataset.act].fn();
+    });
     function behave() { // the visitor said no
       dismissed = true; try { sessionStorage.setItem('boxy-away', '1'); } catch (x) {}
-      open(false);
+      endFocus(); open(false);
       setMood('sad');
-      showBubble('Okay… I\'ll behave myself.', false, 2600);
+      showBubble('Okay… I\'ll behave myself.', [], 2600);
       state = 'corner';
       setTimeout(() => setMood('idle'), 5200);
     }
     function cheerUp() {
       setMood('happy', 'idle', 1600); burst('heart');
     }
-    pet.querySelector('[data-yes]').addEventListener('click', (e) => { e.stopPropagation(); bubble.hidden = true; cheerUp(); open(true); });
-    pet.querySelector('[data-no]').addEventListener('click', (e) => { e.stopPropagation(); bubble.hidden = true; behave(); });
+
+    // ----- explain what the visitor is looking at -----
+    const F = (id) => FACTS.find((f) => f.id === id);
+    const EXPLAIN = [
+      ['.carton-hero h1', "That's Sanny's motto: build every part for a reason, like the folds of a box.", 'design'],
+      ['.face.fc-front', "This is a real packaging dieline, the flat sheet a box is cut from. Sanny has designed packaging, so she introduces herself as a box! Press “Fold it” to watch it fold.", 'design'],
+      ['.face.fc-right', 'These are systems she built that run in production at a water utility: alert agents, a Q&A agent, flood-gauge readers and sensor anomaly detection.', 'multi'],
+      ['.face.fc-back', 'Her tech stack, written like an ingredients list. Yes, “patience with vague requirements” is a real skill!', 'skills'],
+      ['.barcode', "A real EAN-13 barcode, drawn by code. It uses a store-only prefix, so it can't match a real product.", null],
+      ['.face.fc-left', "What she's curious about: how economic data moves markets, packaging design, starting at the client's desk, and tools that explain themselves. Like me!", 'tapesense'],
+      ['.face.fc-top', 'The lid! Fold the box and click it to jump to the demos.', null],
+      ['.face.fc-bottom', '“Best before: keeps learning.” Her little joke, and also true.', null],
+      ['.sticker', 'This sticker means the systems on this side are running in production, not just demos.', 'role'],
+      ['#tab-agent', 'A rebuild of two agents she shipped for a water utility, on made-up data: a Q&A agent and a team of alert agents.', 'qa'],
+      ['#tab-gauge', "Real image processing on a drawn gauge: it finds the waterline, measures the ticks, and refuses to guess when it can't see.", 'vision'],
+      ['#tab-motion', 'Object detection running on your own device. Drop in a video and drag the line to count what crosses it.', 'motion'],
+      ['#tab-tape', 'TapeSense, her own product that explains how a news release flows through to markets.', 'tapesense'],
+      ['.gnode[data-node="detector"]', "The Detector watches the readings and raises an alert, unless a confirmed rule says it's a known false alarm.", 'anomaly'],
+      ['.gnode[data-node="verifier"]', "The Verifier re-reads the raw data to make sure the alert isn't a glitch.", 'multi'],
+      ['.gnode[data-node="explainer"]', 'The Explainer searches the equipment catalogue and writes a plain-language explanation.', 'rag'],
+      ['.gnode[data-node="telegram"]', 'Alerts reach operators on Telegram with a chart, the way her real system does.', 'multi'],
+      ['.gnode[data-node="operator"]', 'Operators mark alerts as real or false. Their feedback alone never changes the detector.', 'multi'],
+      ['.gnode[data-node="feedback"]', 'The Feedback agent records who said what, with their role, and sorts it into a category.', 'multi'],
+      ['.gnode[data-node="lead"]', "Only the technical lead can confirm a false alarm. That's the human in the loop.", 'multi'],
+      ['.gnode[data-node="rule"]', "The Rule agent turns the lead's decision into a detection rule, so the same false alarm won't page anyone again.", 'multi'],
+      ['.step.tool', 'A read-only database query: the agent can look, but it can never change anything.', 'qa'],
+      ['.step.search', 'Hybrid search: keyword scores plus similarity scores, fused, so it finds the right page of the manual.', 'rag'],
+      ['.step.verify', 'Every answer is checked against the raw data before it is shown.', 'eval'],
+      ['.step.answer', 'The final answer, with a chart drawn from the same data the agent used.', 'qa'],
+      ['.step.tg', "This is the message operators get on Telegram: what happened, what it probably means, and a chart.", 'multi'],
+      ['#full-gauge canvas', 'Every frame it finds the gauge, finds the waterline, measures the ticks and converts to centimetres. Try turning the daylight down!', 'vision'],
+      ['[data-steps]', 'The six steps of the reader. Watch them pass or fail live as you change the scene.', 'vision'],
+      ['.strip', "Alerts fire only after 3 readings in a row over the line, and clear 5 cm under it, so waves don't make them flap.", null],
+      ['[data-feed]', 'Who gets told what: operations hear about warnings, and the duty officer and client are added when it turns critical.', null],
+      ['[data-storm]', 'Press it! The water rises and falls, and you can watch the alerts go out and clear by themselves.', null],
+      ['[data-viewer]', 'Drop a video here. Detection runs in your browser, so nothing is uploaded anywhere.', 'motion'],
+      ['.phone', 'TapeSense: pick a data release and follow how it moves rates, the dollar, stocks and crypto.', 'tapesense'],
+      ['.bench svg', "Company Intel, a LangGraph system she's building: research, analysis, a fit check, then a draft that waits for her approval.", 'intel'],
+      ['.honest', "This note tells you what's real and what's rebuilt on made-up data, because the client's data is confidential.", null],
+      ['#contact .cta', "She's open to Applied AI, Forward Deployed and AI Solutions roles. Email works best!", 'looking'],
+    ];
+    function explainFor(node) {
+      if (!node || !node.closest || node.closest('.boxy, .boxy-panel')) return null;
+      const hits = EXPLAIN.map(([sel, text, fact]) => ({ el: node.closest(sel), text, fact })).filter((h) => h.el);
+      if (hits.length) return hits.find((h) => hits.every((o) => o === h || o.el.contains(h.el))) || hits[0];
+      const about = node.closest('#about .about-list > div');
+      if (about) { const r = search(about.textContent, 1)[0]; if (r) return { el: about, text: r.f.text, fact: r.f.id }; }
+      return null;
+    }
+    const offered = new Set();
+    let hoverEl = null, hoverHit = null, hoverSince = 0, lastOffer = 0, lastDown = 0, hoverNo = 0, hoverOff = false;
+    addEventListener('pointerover', (e) => {
+      const h = explainFor(e.target);
+      if (!h) { hoverEl = null; hoverHit = null; return; }
+      if (h.el !== hoverEl) { hoverEl = h.el; hoverHit = h; hoverSince = performance.now(); }
+    });
+    addEventListener('pointerdown', () => (lastDown = performance.now()));
+    function canOffer(now) {
+      return roamable() && state === 'roam' && !dismissed && !hoverOff && panel.hidden && bubble.hidden && !focus
+        && now - lastOffer > 7000 && now - lastDown > 1500 && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '');
+    }
+    function endFocus() {
+      if (focus) focus.el.classList.remove('boxy-focus');
+      focus = null;
+    }
+    function offer(h) {
+      offered.add(h.el); lastOffer = performance.now();
+      focus = h; h.el.classList.add('boxy-focus');
+      setMood('happy', 'idle', 1200);
+      showBubble(pick(['Ooh, curious about this bit?', 'Want me to explain this part?', 'I know about this one! Want to hear?']), [
+        { label: 'Yes, explain!', cls: 'bb-yes', fn: () => explainNow(h) },
+        { label: 'No thanks', cls: 'bb-no', fn: declineHover },
+      ], 7000);
+    }
+    function explainNow(h) {
+      focus = h; h.el.classList.add('boxy-focus');
+      setMood('talking', 'happy', 1600); burst();
+      const f = h.fact && F(h.fact);
+      showBubble(h.text, [
+        ...(f ? [{ label: 'Tell me more', cls: 'bb-yes', fn: () => { endFocus(); open(true); say(`<p>${esc(f.text)}</p>${srcHtml(f.src)}`); setMood('talking', 'happy', 1400); } }] : []),
+        { label: 'Got it!', cls: 'bb-no', fn: () => { endFocus(); setMood('happy', 'idle', 900); } },
+      ], 15000);
+    }
+    function declineHover() {
+      endFocus(); hoverNo++;
+      if (hoverNo >= 2) { hoverOff = true; setMood('sad', 'idle', 2200); showBubble("Okay, I'll stop pointing things out.", [], 2400); }
+    }
+    setInterval(() => {
+      const now = performance.now();
+      if (hoverEl && hoverHit && !offered.has(hoverEl) && now - hoverSince > 1300 && canOffer(now)) offer(hoverHit);
+    }, 250);
 
     // ----- panel -----
     const SUGGEST = {
@@ -324,7 +428,7 @@
     function open(v) {
       panel.hidden = !v; btn.setAttribute('aria-expanded', String(v)); pet.classList.toggle('is-open', v);
       if (v) {
-        bubble.hidden = true;
+        bubble.hidden = true; endFocus();
         if (!log.children.length) { say(`<p>Hello hello! I'm Sanny's box, and I'm so happy you're here! Ask me anything about her work. I only answer from her CV and this site, and I'll show you where each answer comes from.</p>`); setMood('talking', 'happy', 1400); }
         input.focus();
       } else if (!dismissed && roamable()) state = 'roam';
@@ -342,7 +446,7 @@
       if (!panel.hidden) return;
       if (roamable()) state = 'roam';
       setMood('happy', 'idle', 1400); burst();
-      showBubble('Hello hello! Can I help you?');
+      showBubble('Hello hello! Can I help you?', [{ label: 'Yes please!', cls: 'bb-yes', fn: () => { cheerUp(); open(true); } }, { label: 'No thanks', cls: 'bb-no', fn: behave }]);
     }, 2200);
     return { ask, cookUp, open };
   }

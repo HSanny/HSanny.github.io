@@ -447,7 +447,7 @@ footer .wrap { border-top: 1px solid color-mix(in srgb, var(--panel) 25%, transp
 @keyframes jump { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px) scale(1.04, .97); } }
 @keyframes tear { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(10px); opacity: 0; } }
 
-.boxy-bubble { position: absolute; right: 70px; bottom: 76px; width: max-content; max-width: 230px; background: var(--card); color: var(--ink); border: 1.5px solid var(--line); border-radius: 16px 16px 4px 16px; padding: 10px 12px; box-shadow: 3px 3px 0 var(--ink); font-size: 15px; line-height: 1.35; }
+.boxy-bubble { position: absolute; right: 70px; bottom: 76px; width: max-content; max-width: 270px; background: var(--card); color: var(--ink); border: 1.5px solid var(--line); border-radius: 16px 16px 4px 16px; padding: 10px 12px; box-shadow: 3px 3px 0 var(--ink); font-size: 15px; line-height: 1.35; }
 .boxy-bubble p { margin: 0; font-weight: 600; }
 .bb-actions { display: flex; gap: 6px; margin-top: 8px; }
 .bb-actions[hidden] { display: none; }
@@ -460,3 +460,6 @@ footer .wrap { border-top: 1px solid color-mix(in srgb, var(--panel) 25%, transp
 .boxy-sparks.go i { animation: spark .9s ease-out forwards; }
 @keyframes spark { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) rotate(calc(-1 * var(--a))); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) rotate(calc(-1 * var(--a))) scale(.6); } }
 @media (max-width: 560px) { .boxy, .boxy-btn { width: 70px; height: 70px; } .boxy-bubble { right: 56px; bottom: 64px; } }
+
+.boxy-focus { outline: 2px dashed #ffc22e; outline-offset: 4px; border-radius: 8px; transition: outline-color .2s; }
+.boxy-bubble p { font-weight: 500; }
