@@ -3,162 +3,263 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sanny Hong · AI Engineer, LLM & Agentic Systems</title>
-<meta name="description" content="Sanny Hong, AI engineer in Singapore. Smart systems for production that give each stakeholder what they need, with every result checked against real data.">
-<meta property="og:title" content="Sanny Hong · Smart systems built on measurement, not guesswork">
-<meta property="og:description" content="Production LLM agents and ML systems, proven with ground-truth evaluation, cost caps and measured error.">
-<meta property="og:type" content="website">
-<script src="assets/theme.js"></script>
+<title>Sanny Hong · AI you can try</title>
+<meta name="description" content="Sanny Hong, AI engineer in Singapore. Try the demos: a water-network agent, a gauge reader, a motion analyser and TapeSense.">
+<meta property="og:title" content="Sanny Hong · Don't read about my AI. Play with it.">
+<meta property="og:description" content="Four demos you can use in your browser: agents, computer vision and a macro-markets app.">
+<script>
+  try { const t = localStorage.getItem('v2-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/v2.css">
 </head>
-<body data-base="">
+<body>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top"><i></i>sanny.hong</a>
-    <nav>
-      <a href="#work" data-t="nav.work">Work</a>
-      <a href="work/llm-agent.html" data-t="nav.case">Case study</a>
-      <a href="demos.html" data-t="nav.demos">Demos</a>
-      <a href="#contact" data-t="nav.contact">Contact</a>
+    <a class="brand" href="#top">Sanny Hong</a>
+    <nav aria-label="Sections">
+      <a href="#demos">Demos</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
     </nav>
-    <div class="langs" role="group" aria-label="Language">
-      <button type="button" data-lang="en" aria-pressed="true">EN</button>
-      <button type="button" data-lang="zh" aria-pressed="false">中文</button>
-      <button type="button" data-lang="ja" aria-pressed="false">日本語</button>
-    </div>
-    <button class="theme" type="button" aria-label="Switch theme"></button>
+    <button class="theme" type="button" aria-label="Switch light or dark theme">◐</button>
   </div>
 </header>
 
 <main id="top">
-  <div class="wrap hero">
-    <div class="hero-grid">
+  <section class="hero">
+    <div class="wrap">
       <div>
-        <div class="meta" data-t="meta.report">Sanny Hong · AI engineer · Singapore</div>
-        <h1 data-th="hero.h1">Smart systems built on <em>measurement</em>, not guesswork.</h1>
-        <p class="lede" data-t="hero.lede"></p>
+        <h1><span>Don't read about my AI.</span><span class="play">Play with it.</span></h1>
+        <p class="lede">I'm Sanny, an AI engineer in Singapore. I build AI that runs in production, and I build it next to the people who use it. Drag the water level on the gauge: the reading comes from real image processing, running in your browser.</p>
         <div class="cta">
-          <a class="btn primary" href="work/llm-agent.html" data-t="cta.case">Flagship case study</a>
-          <a class="btn" href="cv.pdf" target="_blank" rel="noopener" data-icon="download"><span data-t="cta.cv">Download CV</span></a>
-          <a class="btn" href="mailto:synhong43@gmail.com" data-icon="mail"><span data-t="cta.email">Email me</span></a>
+          <a class="btn primary" href="#demos">Try the demos</a>
+          <a class="btn" href="cv.pdf" target="_blank" rel="noopener">Download CV</a>
         </div>
       </div>
-      <div class="hero-art"></div>
+      <figure class="hero-gauge" id="hero-gauge">
+        <canvas width="170" height="300" aria-label="A water-level staff gauge. Its reading is computed from the picture."></canvas>
+        <div class="side">
+          <div>
+            <div class="readout" aria-live="polite">–</div>
+            <div class="truth"></div>
+          </div>
+          <label class="vslider">Water level
+            <input type="range" min="10" max="170" value="96" step="1" data-level>
+          </label>
+          <label class="vslider">Daylight
+            <input type="range" min="0" max="100" value="100" step="1" data-light>
+          </label>
+        </div>
+        <figcaption>Turn the daylight down far enough and it says "no reading" instead of guessing.</figcaption>
+      </figure>
     </div>
-    <div class="build">
-      <div class="meta" data-t="b.h">What I build</div>
-      <div class="build-grid">
-        <a href="work/llm-agent.html" data-icon="agent"><b data-t="b1"></b><span data-t="b1.s"></span><em data-t="b1.e"></em></a>
-        <a href="#work" data-icon="pulse"><b data-t="b2"></b><span data-t="b2.s"></span><em data-t="b2.e"></em></a>
-        <a href="#work" data-icon="eye"><b data-t="b3"></b><span data-t="b3.s"></span><em data-t="b3.e"></em></a>
-        <a href="work/tapesense.html" data-icon="phone"><b data-t="b4"></b><span data-t="b4.s"></span><em data-t="b4.e"></em></a>
-      </div>
-    </div>
-  </div>
+  </section>
 
-  <section class="block" id="paths">
+  <section class="demos" id="demos">
     <div class="wrap">
-      <div class="sechead">
-        <div class="meta" data-t="lens.tag">Choose a path</div>
-        <div><h2 data-t="lens.h2">How do you want to read this?</h2></div>
+      <div class="intro">
+        <h2>Pick a demo</h2>
+        <p>Each one runs here, on this page. Where a system belongs to a client, I rebuilt how it works on made-up data.</p>
       </div>
-      <div class="lenses">
-        <button class="lens" type="button" data-lens="hiring" aria-pressed="false"><span class="lens-ic" data-icon="briefcase"></span><b data-t="lens.hiring">Hiring</b><span data-t="lens.hiring.s"></span></button>
-        <button class="lens" type="button" data-lens="engineer" aria-pressed="false"><span class="lens-ic" data-icon="code"></span><b data-t="lens.engineer">Engineer</b><span data-t="lens.engineer.s"></span></button>
-        <button class="lens" type="button" data-lens="explore" aria-pressed="false"><span class="lens-ic" data-icon="compass"></span><b data-t="lens.explore">Explore</b><span data-t="lens.explore.s"></span></button>
-      </div>
-      <button class="skip" type="button" data-t="lens.skip">Show everything</button>
-
-      <!-- Hiring: decide in a minute -->
-      <div class="path" data-path="hiring">
-        <div class="facts">
-          <div data-icon="agent"><span class="meta" data-t="f.role"></span><b data-t="f.role.v"></b></div>
-          <div data-icon="pin"><span class="meta" data-t="f.based"></span><b data-t="f.based.v"></b></div>
-          <div data-icon="globe"><span class="meta" data-t="f.lang"></span><b data-t="f.lang.v"></b></div>
-          <div data-icon="target"><span class="meta" data-t="f.want"></span><b data-t="f.want.v"></b></div>
-        </div>
-        <div class="meta sub" data-t="fit.strong"></div>
-        <div class="tiles four">
-          <div class="tile" data-icon="agent"><b data-t="fit.s1"></b></div>
-          <div class="tile" data-icon="check"><b data-t="fit.s2"></b></div>
-          <div class="tile" data-icon="coins"><b data-t="fit.s3"></b></div>
-          <div class="tile" data-icon="eye"><b data-t="fit.s4"></b></div>
-        </div>
-        <div class="growing"><span class="meta" data-t="fit.grow"></span><span class="chip" data-t="fit.g1"></span><span class="chip" data-t="fit.g2"></span><span class="chip" data-t="fit.g3"></span></div>
-        <div class="meta sub cards-h" data-t="hire.proof"></div>
-        <div class="cards" data-cards="agent,alerts,vision,tapesense"></div>
-        <div class="cta"><a class="btn primary" href="cv.pdf" target="_blank" rel="noopener" data-icon="download"><span data-t="cta.cv"></span></a><a class="btn" href="mailto:synhong43@gmail.com" data-icon="mail"><span data-t="cta.email"></span></a></div>
+      <div class="tabs" role="tablist" aria-label="Demos">
+        <button class="tab" role="tab" id="tab-agent" aria-controls="panel-agent" aria-selected="true"><b>Water-network agent</b><span>Ask it questions, triage its alerts</span></button>
+        <button class="tab" role="tab" id="tab-gauge" aria-controls="panel-gauge" aria-selected="false" tabindex="-1"><b>Gauge reader</b><span>See every step of the reading</span></button>
+        <button class="tab" role="tab" id="tab-motion" aria-controls="panel-motion" aria-selected="false" tabindex="-1"><b>Motion analyser</b><span>Upload a photo or video</span></button>
+        <button class="tab" role="tab" id="tab-tape" aria-controls="panel-tape" aria-selected="false" tabindex="-1"><b>TapeSense</b><span>How news moves markets</span></button>
       </div>
 
-      <!-- Engineer: how it is built and checked -->
-      <div class="path" data-path="engineer">
-        <div class="meta sub" data-t="rules.h"></div>
-        <ol class="tiles three rules">
-          <li class="tile" data-icon="lock"><b data-t="r1"></b></li>
-          <li class="tile" data-icon="check"><b data-t="r2"></b></li>
-          <li class="tile" data-icon="coins"><b data-t="r3"></b></li>
-          <li class="tile" data-icon="schema"><b data-t="r4"></b></li>
-          <li class="tile" data-icon="trace"><b data-t="r5"></b></li>
-          <li class="tile" data-icon="scale"><b data-t="r6"></b></li>
-        </ol>
-        <a class="more" href="work/llm-agent.html#architecture" data-t="rules.more"></a>
-      </div>
-
-      <!-- Explore: products, demos, the person -->
-      <div class="path" data-path="explore">
-        <div class="meta sub" data-t="explore.h"></div>
-        <div class="journey">
-          <div data-icon="bank"><b data-t="j1"></b><span data-t="j1.v"></span></div>
-          <i aria-hidden="true"></i>
-          <div data-icon="drop"><b data-t="j2"></b><span data-t="j2.v"></span></div>
-          <i aria-hidden="true"></i>
-          <div data-icon="phone"><b data-t="j3"></b><span data-t="j3.v"></span></div>
+      <div class="stage">
+        <!-- Agent -->
+        <div class="panel" role="tabpanel" id="panel-agent" aria-labelledby="tab-agent" tabindex="0">
+          <div class="panel-head">
+            <div>
+              <h3>Water-network agent</h3>
+              <p>Six made-up stations, two weeks of hourly readings. Ask the Q&amp;A agent a question, or watch the alert agents work together.</p>
+            </div>
+            <div class="seg" role="group" aria-label="Mode">
+              <button type="button" data-mode="ask" aria-pressed="true">Q&amp;A agent</button>
+              <button type="button" data-mode="triage" aria-pressed="false">Alert agents</button>
+            </div>
+          </div>
+          <div data-view="ask" class="agent">
+            <div class="qlist" data-questions></div>
+            <div class="trace" data-trace aria-live="polite"><div class="empty">Pick a question on the left.</div></div>
+          </div>
+          <div data-view="triage" hidden>
+            <p class="muted small" style="margin:0 0 12px">Four agents handle every alert. Pick one on the left and watch them work; then play the operator or the technical lead.</p>
+            <div class="agraph" data-graph></div>
+            <div class="roles">You are the <div class="seg" role="group" aria-label="Role"><button type="button" data-role="operator" aria-pressed="true">Operator</button><button type="button" data-role="lead" aria-pressed="false">Technical lead</button></div></div>
+            <div class="triage">
+              <div class="qlist" data-alerts></div>
+              <div data-alert-detail class="trace"><div class="empty">Pick an alert on the left.</div></div>
+            </div>
+            <div class="ledger">
+              <div><h4>Operator feedback</h4><ul data-feedback><li class="muted">Nothing yet.</li></ul></div>
+              <div><h4>Rules the detector follows</h4><ul data-rules><li class="muted">No rules yet. Only the technical lead can add one.</li></ul></div>
+            </div>
+          </div>
+          <p class="honest">This mirrors two production agents I built for a water utility: one answers operators' questions with read-only database tools, and one explains alerts and learns from feedback. Their data is confidential, so everything here (stations, readings, catalogue, work orders) is synthetic and the language model is replaced by a script. The detection, search, checks and charts are real code.</p>
         </div>
-        <div class="cards" data-cards="tapesense,intel,forecast,vision"></div>
+
+        <!-- Gauge -->
+        <div class="panel" role="tabpanel" id="panel-gauge" aria-labelledby="tab-gauge" tabindex="0" hidden>
+          <div class="panel-head">
+            <div>
+              <h3>Gauge reader</h3>
+              <p>Change the scene, then watch each step succeed or fail.</p>
+            </div>
+          </div>
+          <div class="gauge-full" id="full-gauge">
+            <canvas width="260" height="420" aria-label="Staff gauge scene with the reader's overlays"></canvas>
+            <div>
+              <div class="controls">
+                <label>Water level <input type="range" min="10" max="170" value="100" data-level></label>
+                <label>Daylight <input type="range" min="0" max="100" value="100" data-light></label>
+                <label>Fog <input type="range" min="0" max="100" value="0" data-fog></label>
+              </div>
+              <div class="readout" aria-live="polite">–</div>
+              <div class="truth" style="margin-bottom:14px"></div>
+              <ol class="steps" data-steps></ol>
+              <div class="layer-toggles">
+                <label><input type="checkbox" data-layer="box" checked> Gauge box</label>
+                <label><input type="checkbox" data-layer="mask" checked> Water mask</label>
+                <label><input type="checkbox" data-layer="line" checked> Waterline</label>
+                <label><input type="checkbox" data-layer="ticks" checked> Tick marks</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="alerting" id="gauge-alerts">
+            <div class="alert-head">
+              <h4>Alerts <span class="state normal" data-state>Normal</span></h4>
+              <button class="btn small primary" type="button" data-storm>Simulate a storm</button>
+            </div>
+            <div class="alert-grid">
+              <div>
+                <div class="controls two">
+                  <label>Warn at <b data-warn-v></b><input type="range" min="40" max="160" value="130" data-warn></label>
+                  <label>Critical at <b data-crit-v></b><input type="range" min="45" max="170" value="150" data-crit></label>
+                </div>
+                <svg class="strip" data-strip viewBox="0 0 520 140" role="img" aria-label="Readings over the last hour with the warning and critical lines"></svg>
+                <p class="muted small">Each reading is one simulated minute. An alert fires after 3 readings in a row over the line and clears 5 cm under it, so waves don't make it flap. Operations hear about warnings; the duty officer and the client are added at critical.</p>
+              </div>
+              <div class="feed" data-feed aria-live="polite"><div class="muted small">No alerts yet. Drag the water level up, or simulate a storm.</div></div>
+            </div>
+          </div>
+
+          <p class="honest">At work I built two flood-gauge readers for a water utility: one classifies the gauge with an SVM and reads it with OCR, the other segments the water and finds the edge. I tested six OCR engines along the way, and my alerting services send SMS and Telegram messages to the right people. The camera images are confidential, so this scene is drawn by code. The steps are real image processing on those pixels; the top label (2.0 m) is known here instead of read by OCR.</p>
+        </div>
+
+        <!-- Motion -->
+        <div class="panel" role="tabpanel" id="panel-motion" aria-labelledby="tab-motion" tabindex="0" hidden>
+          <div class="panel-head">
+            <div>
+              <h3>Motion analyser</h3>
+              <p>Drop in a photo or a short video, or use your camera. Drag the yellow line's ends to count what crosses it.</p>
+            </div>
+            <div class="cta" style="margin:0">
+              <label class="btn small">Upload photo or video<input type="file" accept="image/*,video/*" data-file hidden></label>
+              <button class="btn small" type="button" data-cam>Use camera</button>
+            </div>
+          </div>
+          <div class="motion">
+            <div class="viewer" data-viewer>
+              <div class="drop" data-drop><b>Drop a photo or video here</b>People, cars, bikes, dogs and 76 other kinds of object.<br>Nothing leaves your device.</div>
+              <canvas data-canvas hidden></canvas>
+            </div>
+            <div>
+              <div class="status" data-status>The detector loads when you add a file (about 5 MB, once).</div>
+              <h4 style="margin:14px 0 8px;font:700 16px var(--display)">Crossed the line</h4>
+              <div class="counts" data-counts><div class="count-row"><span>In</span><b>0</b></div><div class="count-row"><span>Out</span><b>0</b></div></div>
+              <h4 style="margin:18px 0 8px;font:700 16px var(--display)">In view now</h4>
+              <div class="counts" data-now><div class="count-row muted"><span>Nothing yet</span></div></div>
+            </div>
+          </div>
+          <p class="honest">A browser version of my motion-analyser project. A pre-trained COCO-SSD model (TensorFlow.js) finds objects; my code tracks them between frames, counts line crossings and times how long each stays in view. GIFs are read as a still image; use MP4 for motion.</p>
+        </div>
+
+        <!-- TapeSense -->
+        <div class="panel" role="tabpanel" id="panel-tape" aria-labelledby="tab-tape" tabindex="0" hidden>
+          <div class="panel-head">
+            <div>
+              <h3>TapeSense</h3>
+              <p>My own product: macro cause and effect as a graph, each link checked against real prices.</p>
+            </div>
+            <a class="btn small" href="https://tapesense--dev-39ba9b3e.expo.app" target="_blank" rel="noopener">Open in a new tab</a>
+          </div>
+          <div class="tape">
+            <div class="phone"><iframe data-src="https://tapesense--dev-39ba9b3e.expo.app" title="TapeSense app" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe></div>
+            <div>
+              <h4 style="margin:0 0 8px;font:700 18px var(--display)">Why I built it</h4>
+              <p>Most people feel the market move without knowing why. TapeSense shows how a data release, like an inflation print, flows through to rates, the dollar, stocks and crypto.</p>
+              <h4 style="margin:18px 0 8px;font:700 18px var(--display)">How it stays honest</h4>
+              <p>After each release, every link in the chain is measured against real prices and marked as matched or missed.</p>
+              <p class="muted" style="font-size:14px">Private beta. If the app doesn't load inside this page, open it in a new tab.</p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="block" id="work">
+  <section class="block bench">
     <div class="wrap">
-      <div class="sechead"><div class="meta">02</div><div><h2 data-t="work.h">Work</h2><p data-t="work.p"></p></div></div>
-      <div class="cards" data-cards="agent,alerts,vision,tapesense,intel,forecast"></div>
-    </div>
-  </section>
-
-  <section class="block" id="trajectory">
-    <div class="wrap">
-      <div class="sechead"><div class="meta">03</div><div><h2 data-t="tl.h">Trajectory</h2></div></div>
-      <div class="tl">
-        <div class="row" data-icon="drop"><div class="when">2024.12 — now</div><b data-t="tl.1"></b><span class="badge amber">19M rows · −84% tokens</span></div>
-        <div class="row" data-icon="cap"><div class="when">2024 — now</div><b data-t="tl.2"></b><span class="badge">MITB · AI</span></div>
-        <div class="row" data-icon="code"><div class="when">2022.12 — 2024.11</div><b data-t="tl.3"></b><span class="badge">12 tests</span></div>
-        <div class="row" data-icon="bank"><div class="when">2022.02 — 2022.12</div><b data-t="tl.4"></b><span class="badge">1,300+ users · −40% code</span></div>
-        <div class="row" data-icon="cap"><div class="when">2017 — 2022</div><b data-t="tl.5"></b><span class="badge">CS · Maths</span></div>
+      <div>
+        <h2>On the bench: Company Intel</h2>
+        <p style="margin-top:16px">A LangGraph system I'm building for my own job search. It reads companies' official reports and financial data, checks each role against my goals, and drafts an application that waits for my approval.</p>
+        <p class="muted">The data layer is built and tested. The agents are in progress; a recorded run will appear here first, then a live version.</p>
       </div>
+      <svg viewBox="0 0 520 220" role="img" aria-label="Company Intel flow: a company name goes to a researcher agent, then an analyst agent, then a fit check against my goals, then a drafter; the draft waits for my approval.">
+        <g font-family="IBM Plex Sans, sans-serif" font-size="15" fill="currentColor">
+          <rect x="6" y="88" width="88" height="44" rx="10" fill="none" stroke="currentColor" stroke-width="2"/><text x="50" y="115" text-anchor="middle">Company</text>
+          <rect x="120" y="20" width="110" height="44" rx="10" fill="var(--teal-soft)" stroke="currentColor" stroke-width="2"/><text x="175" y="47" text-anchor="middle">Researcher</text>
+          <rect x="120" y="156" width="110" height="44" rx="10" fill="var(--teal-soft)" stroke="currentColor" stroke-width="2"/><text x="175" y="183" text-anchor="middle">Analyst</text>
+          <rect x="258" y="88" width="110" height="44" rx="10" fill="var(--teal-soft)" stroke="currentColor" stroke-width="2"/><text x="313" y="115" text-anchor="middle">Fit check</text>
+          <rect x="396" y="88" width="118" height="44" rx="10" fill="var(--yellow)" stroke="currentColor" stroke-width="2"/><text x="455" y="109" text-anchor="middle" fill="#13233f">Draft, then</text><text x="455" y="124" text-anchor="middle" fill="#13233f">my approval</text>
+        </g>
+        <g stroke="currentColor" stroke-width="2" fill="none">
+          <path d="M94 100 L120 50"/><path d="M94 120 L120 170"/><path d="M230 50 L258 100"/><path d="M230 170 L258 120"/><path d="M368 110 H396"/>
+        </g>
+      </svg>
     </div>
   </section>
 
-  <section class="block" id="contact">
+  <section class="block" id="about">
     <div class="wrap">
-      <div class="sechead"><div class="meta">04</div><div><h2 data-t="contact.h">Contact</h2><p data-t="contact.p"></p>
-        <div class="cta">
-          <a class="btn primary" href="mailto:synhong43@gmail.com" data-icon="mail">synhong43@gmail.com</a>
-          <a class="btn" href="https://www.linkedin.com/in/sanny-hong-020781187" target="_blank" rel="noopener">LinkedIn ↗</a>
-          <a class="btn" href="https://github.com/HSanny" target="_blank" rel="noopener">GitHub ↗</a>
-          <a class="btn" href="cv.pdf" target="_blank" rel="noopener" data-icon="download"><span data-t="cta.cv"></span></a>
-        </div></div></div>
+      <h2>The person behind the demos</h2>
+      <div class="about-list">
+        <div><h3>I build products, not slides</h3><p>TapeSense, an online store with its own forecasting engine, and every demo on this page. I like seeing a thing work before I talk about it.</p></div>
+        <div><h3>I work next to the people who use it</h3><p>My best production work started at the client's desk: finding the problem behind the request, showing a prototype, and changing it with them until it stuck.</p></div>
+        <div><h3>I read the markets for fun</h3><p>Data releases, rates, crypto. TapeSense came from wanting to explain why a number on Tuesday moves prices on Wednesday.</p></div>
+        <div><h3>I care how things look</h3><p>I've designed packaging and brand assets for a haircare line. Good tools should feel good to use, too.</p></div>
+      </div>
+      <p class="muted" style="margin-top:30px">Studied computer science and maths at ANU. Built banking and HR systems at GienTech, then production AI for a water utility. I work in English, 中文 and 日本語.</p>
+    </div>
+  </section>
+
+  <section class="block contact" id="contact">
+    <div class="wrap">
+      <h2>Let's build something people use</h2>
+      <p style="margin-top:14px">Open to Applied AI, Forward Deployed and AI Solutions roles in Singapore. Available now.</p>
+      <div class="cta">
+        <a class="btn primary" href="mailto:synhong43@gmail.com">Email synhong43@gmail.com</a>
+        <a class="btn" href="https://www.linkedin.com/in/sanny-hong-020781187" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn" href="https://github.com/HSanny" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="cv.pdf" target="_blank" rel="noopener">Download CV</a>
+      </div>
     </div>
   </section>
 </main>
+<footer><div class="wrap"><span>© 2026 Sanny Hong</span><span>Built by hand. No trackers. <a href="classic.html">Older version of this site</a></span></div></footer>
 
-<footer><div class="wrap"><span data-t="foot.l">© 2026 Sanny Hong</span><span data-t="foot.r"></span></div></footer>
-<script src="assets/art.js"></script>
-<script src="assets/i18n.js"></script>
-<script src="assets/site.js"></script>
+<script src="assets/gauge.js"></script>
+<script src="assets/alerts.js"></script>
+<script src="assets/agent.js"></script>
+<script src="assets/motion.js"></script>
+<script src="assets/main.js"></script>
 </body>
 </html>
