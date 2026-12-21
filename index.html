@@ -30,31 +30,75 @@
 </header>
 
 <main id="top">
-  <section class="hero">
+  <section class="hero carton-hero">
     <div class="wrap">
-      <div>
-        <h1><span>Don't read about my AI.</span><span class="play">Play with it.</span></h1>
-        <p class="lede">I'm Sanny, an AI engineer in Singapore. I build AI that runs in production, and I build it next to the people who use it. Drag the water level on the gauge: the reading comes from real image processing, running in your browser.</p>
+      <div class="hero-copy">
+        <p class="kicker">Sanny Hong, AI engineer in Singapore</p>
+        <h1>I build AI the way I'd design a box: every fold has a reason.</h1>
+        <p class="lede">I've shipped agents and vision systems for a water utility, designed packaging for a haircare brand, and I read the markets for fun. Fold the box to see how it fits together, then try the demos.</p>
         <div class="cta">
           <a class="btn primary" href="#demos">Try the demos</a>
           <a class="btn" href="cv.pdf" target="_blank" rel="noopener">Download CV</a>
         </div>
       </div>
-      <figure class="hero-gauge" id="hero-gauge">
-        <canvas width="170" height="300" aria-label="A water-level staff gauge. Its reading is computed from the picture."></canvas>
-        <div class="side">
-          <div>
-            <div class="readout" aria-live="polite">–</div>
-            <div class="truth"></div>
+      <figure class="carton-stage" id="carton" aria-label="A product carton, printed with facts about Sanny, shown as a flat dieline that can be folded into a box">
+        <div class="carton-scale">
+          <div class="carton-world">
+            <svg class="dieline-notes" viewBox="0 0 680 540" aria-hidden="true"></svg>
+            <div class="face fc-front" data-face="front">
+              <div class="f-mark"><i></i></div>
+              <div class="f-name">Sanny<br>Hong</div>
+              <div class="f-role">AI engineer</div>
+              <div class="f-claim">Builds AI that people actually use.</div>
+              <div class="f-net">Net contents: 1 engineer, 3 languages</div>
+              <div class="face fc-left" data-face="left">
+                <div class="side-title">Interested in</div>
+                <ul class="side-list">
+                  <li>How a Tuesday data release moves Wednesday's prices</li>
+                  <li>Packaging and brand design</li>
+                  <li>Starting at the client's desk, not the whiteboard</li>
+                  <li>Tools that explain themselves</li>
+                </ul>
+                <div class="face fc-glue" data-face="glue"><span>glue</span></div>
+              </div>
+              <div class="face fc-right" data-face="right">
+                <div class="side-title">Shipped</div>
+                <ul class="side-list">
+                  <li>Multi-agent alert triage</li>
+                  <li>Operator Q&amp;A agent</li>
+                  <li>Two flood-gauge readers</li>
+                  <li>Sensor anomaly detection</li>
+                </ul>
+                <div class="side-stat"><b>−84%</b> tokens per question</div>
+                <div class="face fc-back" data-face="back">
+                  <div class="b-title">Ingredients</div>
+                  <p class="b-ing">Python, TypeScript, SQL, LangGraph, LangChain, pgvector, hybrid search, tool calling, evaluation against ground truth, PyTorch, OpenCV, CUSUM, LSTM, Docker, React, Django, curiosity, patience with vague requirements.</p>
+                  <p class="b-made">Made in Shanghai, Canberra and Singapore. Speaks English, 中文 and 日本語.</p>
+                  <svg class="barcode" viewBox="0 0 113 40" aria-label="Barcode"></svg>
+                  <div class="face fc-bottom" data-face="bottom">
+                    <div class="bt">Best before: keeps learning</div>
+                    <div class="bt small">Batch 2026 · Store in a team that ships</div>
+                  </div>
+                </div>
+              </div>
+              <div class="face fc-top" data-face="top">
+                <div class="tp-wrap"><div class="tp">Open for demos</div>
+                <div class="tp small">This side up</div></div>
+                <div class="face fc-tuck" data-face="tuck"></div>
+              </div>
+            </div>
           </div>
-          <label class="vslider">Water level
-            <input type="range" min="10" max="170" value="96" step="1" data-level>
-          </label>
-          <label class="vslider">Daylight
-            <input type="range" min="0" max="100" value="100" step="1" data-light>
-          </label>
         </div>
-        <figcaption>Turn the daylight down far enough and it says "no reading" instead of guessing.</figcaption>
+        <figcaption class="carton-controls">
+          <button class="btn small" type="button" data-fold>Fold it</button>
+          <span class="turns" data-turns hidden>Turn to
+            <button type="button" data-turn="front">Front</button>
+            <button type="button" data-turn="right">Shipped</button>
+            <button type="button" data-turn="back">Ingredients</button>
+            <button type="button" data-turn="left">Interests</button>
+          </span>
+          <span class="hint" data-hint>Solid lines are cuts, dashed lines are folds.</span>
+        </figcaption>
       </figure>
     </div>
   </section>
@@ -256,6 +300,7 @@
 </main>
 <footer><div class="wrap"><span>© 2026 Sanny Hong</span><span>Built by hand. No trackers. <a href="classic.html">Older version of this site</a></span></div></footer>
 
+<script src="assets/carton.js"></script>
 <script src="assets/gauge.js"></script>
 <script src="assets/alerts.js"></script>
 <script src="assets/agent.js"></script>

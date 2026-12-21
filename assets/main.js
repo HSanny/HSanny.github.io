@@ -11,8 +11,8 @@
     try { localStorage.setItem('v2-theme', root.dataset.theme); } catch (e) {}
   });
 
-  // Hero gauge starts at once.
-  window.createGauge($('#hero-gauge'), { mini: true });
+  // Hero carton.
+  window.initCarton($('#carton'));
 
   const started = {};
   const starters = {
