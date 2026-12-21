@@ -11,8 +11,9 @@
     try { localStorage.setItem('v2-theme', root.dataset.theme); } catch (e) {}
   });
 
-  // Hero carton.
+  // Hero carton and the box assistant.
   window.initCarton($('#carton'));
+  window.Boxy.init();
 
   const started = {};
   const starters = {
