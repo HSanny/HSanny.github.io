@@ -470,3 +470,5 @@ footer .wrap { border-top: 1px solid color-mix(in srgb, var(--panel) 25%, transp
 @media (max-width: 560px) { .boxy-bubble.flip-x { left: 56px; } .boxy-bubble.flip-y { top: 64px; } }
 
 .boxy-bubble { max-width: min(270px, calc(100vw - 100px)); }
+
+.carton-stage.no-anim, .carton-stage.no-anim * { transition: none !important; }

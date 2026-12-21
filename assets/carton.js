@@ -125,8 +125,10 @@
     stage.querySelector('[data-face="top"]').addEventListener('click', () => { if (folded) document.querySelector('#demos').scrollIntoView(); });
 
     apply();
-    // Small screens can't read a flat sheet: start folded.
-    setFolded(stage.clientWidth < 560);
+    // Start folded, without playing the fold animation on page load.
+    stage.classList.add('no-anim');
+    setFolded(true);
+    requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('no-anim')));
     new ResizeObserver(layout).observe(stage);
   }
 
