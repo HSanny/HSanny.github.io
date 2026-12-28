@@ -505,12 +505,20 @@
 
     // Arrival: hop out of the corner and say hello.
     setMood('idle'); setMode('ask');
-    if (!dismissed) setTimeout(() => {
+    // If the welcome screen is up, wait until the visitor has come through it before saying hello;
+    // otherwise the hello plays (and times out) hidden behind the welcome screen.
+    const arrive = (fn) => {
+      const root = document.documentElement;
+      if (!root.classList.contains('wl')) return fn();
+      const mo = new MutationObserver(() => { if (!root.classList.contains('wl')) { mo.disconnect(); fn(); } });
+      mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+    };
+    if (!dismissed) arrive(() => setTimeout(() => {
       if (!panel.hidden) return;
       if (roamable()) state = 'roam';
       setMood('happy', 'idle', 1400); burst();
       setTimeout(() => { if (!panel.hidden || dismissed || !bubble.hidden) return; showBubble('Hello hello! Can I help you?', [{ label: 'Yes please!', cls: 'bb-yes', fn: () => { cheerUp(); open(true); } }, { label: 'No thanks', cls: 'bb-no', fn: behave }], 9000, 'hello'); }, roamable() ? 1300 : 0);
-    }, 2200);
+    }, 2200));
     return { ask, cookUp, open };
   }
 
