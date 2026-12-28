@@ -195,7 +195,17 @@
       if (acted === 1) { el.classList.add('acted'); setTimeout(() => el.classList.add('ready'), 700); }
       setTimeout(() => { if (open && open.m === m) closeCard(); }, 1600);
     }
-    function closeCard() { open = null; card.hidden = true; }
+    function closeCard() { cancelClose(); open = null; card.hidden = true; overCard = false; }
+    // Leaving the point doesn't close the card at once: the visitor may be on the way to its buttons.
+    // It closes after a short grace period, unless the pointer reaches the card or comes back.
+    let closeTimer = 0, overCard = false;
+    function scheduleClose() {
+      if (closeTimer || !open) return;
+      closeTimer = setTimeout(() => { closeTimer = 0; if (!overCard) { closeCard(); dirty = true; } }, 900);
+    }
+    function cancelClose() { clearTimeout(closeTimer); closeTimer = 0; }
+    card.addEventListener('pointerenter', () => { overCard = true; cancelClose(); });
+    card.addEventListener('pointerleave', () => { overCard = false; scheduleClose(); });
 
     // ----- drawing -----
     let dirty = true;
@@ -276,9 +286,8 @@
         if (Math.abs(p.clientX - lens.x) > 2) lens.moved = performance.now();
         lens.x = p.clientX;
         invite.classList.add('used');
-        // Moving off the point that's open closes its card, so the next one can open.
-        if (open && Math.abs(open.x - lens.x) > LENS() * 0.9) closeCard();
-      } else if (wasOn && open) closeCard();
+        if (open) { if (Math.abs(open.x - lens.x) > LENS() * 0.9) scheduleClose(); else cancelClose(); }
+      } else if (open) scheduleClose();
       dirty = true;
       if (reduce) render(performance.now());
     }
