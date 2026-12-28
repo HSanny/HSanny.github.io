@@ -2,6 +2,8 @@
    Reading an anomaly takes an action, which brings in the second half of the line and the way in. */
 html.wl { overflow: hidden; }
 html.wl body::before { content: ""; position: fixed; inset: 0; z-index: 998; background: var(--panel); }
+/* While the welcome is up, the page behind it isn't painted: keeps the animation smooth. */
+html.wl body > *:not(.welcome) { visibility: hidden; }
 
 .welcome {
   position: fixed; inset: 0; z-index: 999; background: var(--panel); color: var(--ink);
@@ -11,7 +13,7 @@ html.wl body::before { content: ""; position: fixed; inset: 0; z-index: 998; bac
 .welcome.leaving { transform: translateY(-100%); }
 .welcome canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: crosshair; }
 
-.wl-top, .wl-copy, .wl-foot { position: relative; z-index: 1; pointer-events: none; }
+.wl-top, .wl-copy, .wl-foot, .wl-invite { position: relative; z-index: 1; pointer-events: none; }
 .wl-top { display: flex; justify-content: space-between; align-items: center; padding: 22px clamp(18px, 4vw, 48px); }
 .wl-top .brand { pointer-events: auto; }
 .wl-skip { pointer-events: auto; font: 500 14px/1 var(--body); color: var(--muted); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; padding: 8px; }
@@ -87,3 +89,10 @@ html.wl body::before { content: ""; position: fixed; inset: 0; z-index: 998; bac
 @media (max-width: 640px) { .wl-card h2 { font-size: 18px; } .wl-card p { font-size: 14px; } .wl-note { top: 58px; } }
 .wl-card.peek { animation: none; }
 .wl-card.peek .wl-done { margin-bottom: 8px !important; }
+
+.wl-invite { margin: clamp(14px, 3vh, 28px) clamp(18px, 4vw, 48px) 0; max-width: 62ch; font: 500 clamp(15px, 1.6vw, 18px)/1.45 var(--body); color: var(--muted); transition: opacity .5s; }
+.wl-invite b { color: var(--ink); font-weight: 600; }
+.wl-invite.used { opacity: .55; }
+.welcome { grid-template-rows: auto auto auto 1fr auto; }
+.wl-foot { grid-row: 5; }
+.wl-count:empty { display: none; }
