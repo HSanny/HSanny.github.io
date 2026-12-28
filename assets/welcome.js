@@ -150,15 +150,20 @@
     }
 
     // The reading card: what it is, why, and the actions that fit.
-    function openCard(m, x) {
+    // A first visit pauses the trace until the visitor decides. Passing over a point already handled
+    // opens the same card without pausing, showing what was decided, and lets them choose again.
+    function openCard(m, x, peek) {
       const c = CASES[m.kind];
-      m.state = 'open'; open = { m, x }; openedAt = performance.now(); read++; updateCount();
-      card.className = `wl-card ${c.type}`;
+      if (!peek) { m.state = 'open'; read++; updateCount(); }
+      open = { m, x, peek }; openedAt = performance.now();
+      const past = peek ? `<p class="wl-done">${m.result ? '✓ Action taken: ' + m.result : 'Closed without action'}</p>` : '';
+      card.className = `wl-card ${c.type}${peek ? ' peek' : ''}`;
       card.innerHTML = `
         <div class="wl-card-head"><span class="wl-tag">${c.label}</span><button class="wl-x" type="button" aria-label="Close">×</button></div>
         <h2>${c.title}</h2>
         <p>${c.why}</p>
-        <p class="wl-sug">Suggested action</p>
+        ${past}
+        <p class="wl-sug">${peek ? 'Choose a different action' : 'Suggested action'}</p>
         <div class="wl-acts">${c.actions.map((a, i) => `<button type="button" class="${i ? '' : 'best'}" data-i="${i}">${a.do}</button>`).join('')}</div>`;
       card.hidden = false;
       place();
@@ -179,13 +184,15 @@
     function choose(i) {
       if (!open) return;
       const c = CASES[open.m.kind], a = c.actions[i];
-      open.m.result = a.done; acted++; updateCount();
+      open.m.result = a.done; open.m.state = 'done'; acted++; updateCount();
+      card.querySelector('.wl-done')?.remove(); card.querySelector('.wl-sug')?.remove();
       card.querySelector('.wl-acts').outerHTML = `<p class="wl-done">✓ ${a.done}</p>`;
       if (acted === 1) { el.classList.add('acted'); setTimeout(() => el.classList.add('ready'), 900); }
       setTimeout(() => closeCard(a.done), 1300);
     }
     function closeCard(result) {
       if (!open) return;
+      if (open.peek && !result) { open = null; card.hidden = true; return; }
       open.m.state = result ? 'done' : 'seen';
       open.m.result = result;
       open.m.born = performance.now();
@@ -195,7 +202,8 @@
 
     function draw(now) {
       const dt = Math.min(64, now - last); last = now;
-      if (!reduce && !open) {
+      const paused = open && !open.peek;
+      if (!reduce && !paused) {
         offset += dt * 0.05;
         while (offset >= STEP) { offset -= STEP; samples.shift(); samples.push(sample()); }
         // Autopilot: if nobody is steering, the lens sweeps on its own so the story still plays out.
@@ -203,12 +211,12 @@
           lens.x = W * (0.5 + 0.36 * Math.sin((now - startedAt) / 2600));
       }
       // Nobody steering: take the recommended action after a pause so visitors still see the idea.
-      if (open && !open.m.result && now - lens.lastInput > 6000 && now - openedAt > 4200) choose(0);
+      if (paused && !open.m.result && now - lens.lastInput > 6000 && now - openedAt > 4200) choose(0);
 
       band();
       const ink = col('--ink'), muted = col('--muted'), teal = col('--teal'), coral = col('--coral'), soft = col('--soft-line'), yellow = col('--yellow');
       ctx.clearRect(0, 0, W, H);
-      const my = midY(), A = amp(), L = LENS(), lx = open ? open.x : lens.x;
+      const my = midY(), A = amp(), L = LENS(), lx = paused ? open.x : lens.x;
       const xs = (i) => i * STEP - offset;
       const yOf = (v) => my - v * A;
 
@@ -238,7 +246,13 @@
       samples.forEach((s, i) => {
         const m = s.mark; if (!m) return;
         const x = xs(i), y = yOf(s.clean);
-        if (m.state === 'new' && !open && Math.abs(x - lx) < L * 0.8 && x > 40 && x < W - 40) openCard(m, x);
+        const near = Math.abs(x - lx) < L * 0.8 && x > 40 && x < W - 40;
+        if (open && open.peek && open.m === m) {            // a revisited card follows its point, and closes when the lens moves off
+          open.x = x; place();
+          if (Math.abs(x - lx) > L * 1.1 || x < 0) closeCard(null);
+        }
+        if (near && m.state === 'new' && (!open || open.peek)) { if (open) closeCard(null); openCard(m, x, false); }
+        else if (near && (m.state === 'done' || m.state === 'seen') && !open) openCard(m, x, true);
         if (m.state === 'new') {
           const r = 6 + 2.5 * Math.sin(now / 260 + m.id);
           ctx.beginPath(); ctx.arc(x, yOf(s.noisy), r, 0, Math.PI * 2); ctx.strokeStyle = coral; ctx.lineWidth = 2; ctx.stroke();

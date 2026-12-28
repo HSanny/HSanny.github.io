@@ -268,7 +268,9 @@ footer .wrap { border-top: 1px solid color-mix(in srgb, var(--panel) 25%, transp
 .carton-stage { height: calc(var(--stage-h, 540px) + 52px); transition: height .6s ease; }
 .carton-world {
   position: absolute; inset: 0; transform-style: preserve-3d;
-  transform-origin: calc(var(--tx, 0px) + 259px) calc(var(--ty, 0px) + 279px) -50px;
+  /* Pivot on the folded box's own centre (front face 164,154 + 190x250, depth 100). The translate comes
+     first in the transform, so the origin must not include --tx/--ty, or the box orbits around a corner. */
+  transform-origin: 259px 279px -50px;
   transform: translate(var(--tx, 0px), var(--ty, 0px));
   transition: transform 1s cubic-bezier(.55, .05, .25, 1);
 }
