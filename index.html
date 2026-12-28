@@ -15,7 +15,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/v2.css">
 <script>
-  try { if (!location.hash && (new URLSearchParams(location.search).has('welcome') || !sessionStorage.getItem('welcomed'))) document.documentElement.classList.add('wl'); } catch (e) {}
+  // Show the welcome screen whenever someone arrives at the site (typed URL, bookmark or a link from elsewhere).
+  // Skip it only when moving around inside the site, or for a link straight to a section (#demos etc.).
+  try {
+    var internal = document.referrer && new URL(document.referrer).host === location.host;
+    if (new URLSearchParams(location.search).has('welcome') || (!location.hash && !internal)) document.documentElement.classList.add('wl');
+  } catch (e) {}
 </script>
 <link rel="stylesheet" href="assets/welcome.css">
 </head>

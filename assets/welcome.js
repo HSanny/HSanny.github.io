@@ -3,7 +3,7 @@
    the true signal shows through. When the lens finds something, the trace pauses and a reading card says
    what it is (a normal event, a process anomaly or a sensor error), why, and the actions that fit.
    Picking an action brings in the second half of the line and the way into the site.
-   Shown once per browser session; ?welcome forces it. */
+   Shown whenever someone arrives from outside the site (see index.html); ?welcome forces it. */
 (function () {
   const root = document.documentElement;
   if (!root.classList.contains('wl')) return;
