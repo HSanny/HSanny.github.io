@@ -20,4 +20,14 @@ MOCK_LLM = "0"
 [[d1_databases]]
 binding = "DB"
 database_name = "boxy"
-database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+database_id = "32eef383-222d-4488-a67c-3c2f6a7ac560"
+
+# ...
+[observability.logs]
+enabled = true
+invocation_logs = true
+persist = true
+# ...
+
+[observability.traces]
+enabled = false
