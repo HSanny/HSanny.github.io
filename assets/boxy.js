@@ -61,15 +61,43 @@
   }
 
   // ---------- Answers ----------
-  function answer(q) {
+  // Fixed replies that never need a model: greetings, private topics, contact details, the project list.
+  function quick(q) {
     const t = q.trim();
-    if (/^(hi|hello|hey|yo|hola|你好|こんにちは)\b/i.test(t)) return { text: "Hi! I'm Sanny's box. Ask me what she's built, what she knows, or how she works. I only answer from her CV and this site.", src: [] };
+    if (/^(hi|hello|hey|yo|hola|你好|こんにちは)\b/i.test(t) && t.split(/\s+/).length <= 3) return { text: "Hi! I'm Sanny's box. Ask me what she's built, what she knows, or how she works. I only answer from her CV and this site.", src: [] };
     if (PRIVATE.test(t)) return { text: "That's one for Sanny herself. Email her and she'll answer directly.", src: [{ label: 'Email Sanny', href: 'mailto:synhong43@gmail.com' }] };
     if (/\b(contact|email|reach|phone|linkedin|call)\b/i.test(t)) return { text: 'Email synhong43@gmail.com, or find her on LinkedIn. She replies within a working day.', src: [{ label: 'Email', href: 'mailto:synhong43@gmail.com' }, { label: 'LinkedIn', href: 'https://www.linkedin.com/in/sanny-hong-020781187' }] };
     if (/\b(shipped|projects?|portfolio|achievements?|delivered)\b/i.test(t)) {
       const list = ['multi', 'qa', 'anomaly', 'vision', 'gientech', 'tapesense'].map((id) => FACTS.find((f) => f.id === id));
       return { text: `Shipped: ${list.map((f) => f.name).join('; ')}. Ask me about any of them.`, src: [CV, demo('agent', 'Try the demos')] };
     }
+    return null;
+  }
+  // Sources for the facts a model answer cited.
+  const srcFor = (ids) => [...new Map(ids.map((id) => FACTS.find((f) => f.id === id)).filter(Boolean).flatMap((f) => f.src).map((s) => [s.label, s])).values()];
+
+  // Live answers from Claude through the Worker (assets: window.BOXY_API). Empty = keyword search only.
+  const API = (typeof window !== 'undefined' && window.BOXY_API) || '';
+  let session = '';
+  try { session = sessionStorage.getItem('boxy-session') || ''; if (!session) { session = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); sessionStorage.setItem('boxy-session', session); } } catch (x) { session = String(Math.random()).slice(2) + Date.now(); }
+  const history = [];
+  async function askLive(q) {
+    if (!API) return null;
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
+        body: JSON.stringify({ q, session, page: location.pathname, history: history.slice(-6) }) });
+      if (!r.ok) return null;
+      const d = await r.json();
+      if (!d || !d.text) return null;
+      history.push({ role: 'user', content: q }, { role: 'assistant', content: d.text });
+      return { text: d.text, src: srcFor(d.ids || []), live: true };
+    } catch (x) { return null; } finally { clearTimeout(timer); }
+  }
+
+  function answer(q) {
+    const t = q.trim();
+    const fixed = quick(t); if (fixed) return fixed;
     const hits = search(t, 3);
     if (!hits.length) return { text: "I don't know that one, and I won't guess. Ask Sanny directly.", src: [{ label: 'Email Sanny', href: 'mailto:synhong43@gmail.com' }], none: true };
     const top = hits[0], more = hits.slice(1).filter((h) => h.bm > top.bm * 0.55);
@@ -159,7 +187,7 @@
     panel.innerHTML = `
       <header class="boxy-head">
         <div class="boxy-avatar boxy-mini">${FACE}</div>
-        <div><b>Sanny's box</b><small>Answers only from her CV and this site. Runs in your browser.</small></div>
+        <div><b>Sanny's box</b><small>${API ? 'Answers only from her CV and this site, using Claude. Questions are logged so Sanny can see what visitors ask.' : 'Answers only from her CV and this site. Runs in your browser.'}</small></div>
         <button type="button" class="boxy-close" data-close aria-label="Close">×</button>
       </header>
       <div class="seg boxy-modes" role="group" aria-label="Mode">
@@ -444,16 +472,25 @@
     const say = (html, who = 'box') => { log.insertAdjacentHTML('beforeend', `<div class="bmsg ${who}">${html}</div>`); log.scrollTop = log.scrollHeight; };
     const srcHtml = (src) => (src && src.length ? `<div class="bsrc">${src.map((x) => `<a href="${esc(x.href)}" ${x.demo ? `data-demo="${x.demo}"` : x.href.startsWith('http') || x.href.endsWith('.pdf') ? 'target="_blank" rel="noopener"' : ''}>${esc(x.label)}</a>`).join('')}</div>` : '');
 
-    function ask(q) {
+    function reply(a) {
+      const lead = a.none ? 'Hmm… ' : !a.live && a.src.length && !/^(Hi|That's one)/.test(a.text) ? `${pick(CHEER)} ` : '';
+      const paras = (lead + a.text).split(/\n{2,}/).map((p) => `<p>${esc(p)}</p>`).join('');
+      say(`${paras}${srcHtml(a.src)}`);
+      if (a.none) setMood('sad', 'idle', 1800); else { setMood('talking', 'happy', 1300); setTimeout(() => setMood('happy', 'idle', 1200), 1300); burst(); }
+    }
+    let busy = false;
+    async function ask(q) {
       say(esc(q), 'you');
       if (NOPE.test(q)) { say('<p>Oh… okay. I\'ll behave myself.</p>'); setTimeout(behave, still() ? 0 : 900); return; }
-      const a = answer(q);
       setMood('thinking');
-      setTimeout(() => {
-        const lead = a.none ? 'Hmm… ' : a.src.length && !/^(Hi|That's one)/.test(a.text) ? `${pick(CHEER)} ` : '';
-        say(`<p>${esc(lead + a.text)}</p>${srcHtml(a.src)}`);
-        if (a.none) setMood('sad', 'idle', 1800); else { setMood('talking', 'happy', 1300); setTimeout(() => setMood('happy', 'idle', 1200), 1300); burst(); }
-      }, still() ? 0 : 650);
+      const fixed = quick(q);
+      if (fixed || !API || busy) { const a = fixed || answer(q); setTimeout(() => reply(a), still() ? 0 : 650); return; }
+      busy = true; submit.disabled = true;
+      say('<p class="muted small" data-typing>Thinking…</p>');
+      const live = await askLive(q);
+      log.querySelector('[data-typing]')?.closest('.bmsg')?.remove();
+      busy = false; submit.disabled = false;
+      reply(live || answer(q));
     }
     function cookUp(q) {
       say(esc(q), 'you');

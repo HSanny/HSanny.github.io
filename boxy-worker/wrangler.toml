@@ -1,0 +1,23 @@
+name = "boxy"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Sites allowed to call this Worker (comma-separated, no trailing slash).
+ALLOWED_ORIGINS = "https://hsanny.github.io,http://localhost:8000"
+MODEL = "claude-haiku-5-5"
+MAX_PER_VISITOR_PER_HOUR = "20"
+MAX_PER_DAY = "300"
+# Set to "1" only for local testing without an API key: returns a canned answer.
+MOCK_LLM = "0"
+
+# Secrets (set with `npx wrangler secret put NAME`, never written in this file):
+#   ANTHROPIC_API_KEY   your Anthropic API key
+#   IP_SALT             any long random string
+#   TELEGRAM_BOT_TOKEN  optional, from @BotFather
+#   TELEGRAM_CHAT_ID    optional, your chat id with the bot
+
+[[d1_databases]]
+binding = "DB"
+database_name = "boxy"
+database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"

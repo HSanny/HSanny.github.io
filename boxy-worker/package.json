@@ -1,0 +1,15 @@
+{
+  "name": "boxy-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync-facts": "node scripts/sync-facts.mjs",
+    "db:init": "wrangler d1 execute boxy --remote --file=schema.sql",
+    "db:init:local": "wrangler d1 execute boxy --local --file=schema.sql",
+    "dev": "wrangler dev",
+    "deploy": "npm run sync-facts && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}
